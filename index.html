@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Math Quest：高数突围</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --blue:#4f6ef7; --blue-d:#3a55d6; --blue-l:#eef1ff;
+  --ink:#1f2430; --gray:#6b7280; --line:#e6e8f0;
+  --bg:#f6f7fb; --card:#ffffff;
+  --ok:#1faa74; --ok-bg:#e8f8f1;
+  --bad:#e5484d; --bad-bg:#fdecec;
+  --warn:#e08700;
+  --r:16px; --sh:0 6px 20px rgba(31,36,48,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+  font-size:16px; line-height:1.6;
+}
+#app{max-width:520px; margin:0 auto; min-height:100vh; position:relative; padding-bottom:24px}
+.page{display:none; padding:16px 16px 0; animation:fade .25s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+button{font-family:inherit; font-size:15px; cursor:pointer; border:none; background:none; color:inherit}
+.btn{display:block; width:100%; padding:14px; border-radius:14px; background:var(--blue); color:#fff; font-weight:600; box-shadow:0 4px 12px rgba(79,110,247,.28); transition:.15s}
+.btn:active{transform:scale(.97); background:var(--blue-d)}
+.btn.sec{background:var(--blue-l); color:var(--blue-d); box-shadow:none}
+.btn.ghost{background:#fff; color:var(--gray); border:1px solid var(--line); box-shadow:none}
+.btn.sm{padding:9px 14px; width:auto; display:inline-block; font-size:14px; border-radius:10px}
+.card{background:var(--card); border-radius:var(--r); box-shadow:var(--sh); padding:16px; margin-bottom:12px}
+.muted{color:var(--gray); font-size:13px}
+.row{display:flex; align-items:center; gap:10px}
+.between{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.chip{display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; background:var(--blue-l); color:var(--blue-d); margin:2px 4px 2px 0}
+.chip.w{background:var(--bad-bg); color:var(--bad)}
+.chip.g{background:var(--ok-bg); color:var(--ok)}
+.chip.y{background:#fff5e2; color:var(--warn)}
+.bar{height:7px; background:#eef0f6; border-radius:99px; overflow:hidden}
+.bar>i{display:block; height:100%; background:linear-gradient(90deg,#6b8bff,#4f6ef7); border-radius:99px; transition:width .5s}
+.hint{background:var(--blue-l); border-radius:12px; padding:10px 12px; font-size:13.5px; color:#39428a}
+.empty{text-align:center; color:var(--gray); padding:26px 10px; font-size:14px}
+
+/* 关卡中心 */
+.maphead{background:linear-gradient(150deg,#5b7bff,#4259d8); color:#fff; border-radius:20px; padding:18px 18px 16px; box-shadow:0 10px 24px rgba(66,89,216,.26)}
+.maphead .big{font-size:30px; font-weight:800; line-height:1.1}
+.maphead .big small{font-size:14px; font-weight:600; opacity:.85}
+.maphead .muted{color:rgba(255,255,255,.85)}
+.stat4{display:flex; text-align:center; margin-top:14px; background:rgba(255,255,255,.14); border-radius:14px; padding:9px 0}
+.stat4>div{flex:1}
+.stat4 b{display:block; font-size:19px; line-height:1.3}
+.stat4 span{font-size:11px; opacity:.85}
+.seg{display:flex; background:#eaeef8; border-radius:12px; padding:3px; margin:12px 0}
+.seg button{flex:1; padding:8px 0; border-radius:10px; font-size:14px; color:var(--gray); font-weight:600}
+.seg button.on{background:#fff; color:var(--blue-d); box-shadow:0 2px 8px rgba(31,36,48,.08)}
+.nextbtn{display:flex; align-items:center; gap:12px; background:var(--blue); color:#fff; border-radius:16px; padding:14px; width:100%; text-align:left; box-shadow:0 6px 18px rgba(79,110,247,.3); transition:.15s}
+.nextbtn:active{transform:scale(.98)}
+.nextbtn .k{font-size:11px; opacity:.85; letter-spacing:1px}
+.nextbtn b{font-size:17px; display:block}
+.nextbtn .go{margin-left:auto; background:rgba(255,255,255,.2); border-radius:99px; padding:6px 12px; font-size:13px; white-space:nowrap}
+.lvrow{display:flex; gap:10px; align-items:stretch}
+.lvrow .lvbtn{display:flex; flex-direction:column; justify-content:center; gap:2px; min-height:74px}
+.lvrow .lvbtn b{font-size:16px}
+.lvrow .lvbtn .st{font-size:11px}
+.lvbtn small{font-size:10.5px; color:var(--gray)}
+.lvbtn.pass small{color:var(--ok)}
+.chain{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.chain .dot{width:26px; height:26px; border-radius:50%; background:#eef0f6; color:#9aa1b1; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700}
+.chain .dot.p{background:var(--ok-bg); color:var(--ok)}
+.chain .dot.c{background:var(--blue); color:#fff}
+.chain .arw{color:#cdd2e0; font-size:12px}
+.rz{display:inline-block; width:22px; height:22px; line-height:22px; text-align:center; border-radius:7px; background:var(--bad-bg); color:var(--bad); font-size:11px; font-weight:700; margin:0 4px 4px 0}
+
+/* 首页 */
+.hero{background:linear-gradient(160deg,#5b7bff,#4259d8); color:#fff; border-radius:20px; padding:22px 18px; box-shadow:0 10px 26px rgba(66,89,216,.28); position:relative; overflow:hidden}
+.hero:after{content:"∫"; position:absolute; right:-6px; bottom:-26px; font-size:120px; opacity:.13; font-family:Georgia,serif}
+.hero h1{margin:0; font-size:25px; letter-spacing:.5px}
+.hero .sub{opacity:.9; font-size:13px; margin-top:4px}
+.hero .lv{display:inline-block; margin-top:12px; background:rgba(255,255,255,.18); padding:4px 11px; border-radius:99px; font-size:12.5px}
+.stat3{display:flex; text-align:center; margin:12px 0}
+.stat3>div{flex:1}
+.stat3 b{display:block; font-size:20px; color:var(--blue-d)}
+.today{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px}
+.today .card{min-width:150px; margin:0; flex:1}
+.lock{opacity:.5}
+
+/* 通用头部 */
+.top{display:flex; align-items:center; gap:8px; margin-bottom:12px}
+.top h2{margin:0; font-size:19px}
+.back{width:34px; height:34px; border-radius:11px; background:#fff; box-shadow:var(--sh); display:flex; align-items:center; justify-content:center; font-size:17px; color:var(--gray)}
+
+/* 章节 / 关卡 */
+.unit{display:flex; gap:12px; align-items:center}
+.unit .no{width:40px; height:40px; border-radius:13px; background:var(--blue-l); color:var(--blue-d); display:flex; align-items:center; justify-content:center; font-weight:700; flex:none}
+.unit.done .no{background:var(--ok-bg); color:var(--ok)}
+.unit.cur .no{background:var(--blue); color:#fff}
+.lvgrid{display:flex; gap:9px; margin-bottom:10px}
+.lvbtn{flex:1; border:1px solid var(--line); background:#fff; border-radius:13px; padding:11px 4px; text-align:center; transition:.15s}
+.lvbtn:active{transform:scale(.96)}
+.lvbtn b{display:block; font-size:15px}
+.lvbtn span{font-size:11px; color:var(--gray)}
+.lvbtn.pass{background:var(--ok-bg); border-color:#bfe8d5}
+.lvbtn.pass span{color:var(--ok)}
+.lvbtn.lock{opacity:.55; background:#f7f8fc}
+.lvbtn.boss{border-color:#d9d0ff; background:#faf8ff}
+.lvbtn.cur{border-color:var(--blue); box-shadow:0 0 0 3px rgba(79,110,247,.14)}
+
+/* 关卡“进行中”（已练过若干题但未通关） */
+.lvbtn.doing{border-color:#f0c36d; background:#fffaf0}
+.lvbtn.doing small{color:var(--warn)}
+.lvbtn.dim{opacity:.55}
+.lvrow .lvbtn small{font-size:10px}
+
+/* 答题 */
+.qhead{display:flex; align-items:center; justify-content:space-between; background:#fff; border-radius:14px; box-shadow:var(--sh); padding:10px 14px; margin-bottom:12px}
+.hp{font-size:16px; letter-spacing:2px}
+.hp .off{opacity:.22; filter:grayscale(1)}
+.qbar{height:5px; background:#e9ebf3; border-radius:9px; margin:9px 0 14px; overflow:hidden}
+.qbar>i{display:block; height:100%; background:var(--blue); border-radius:9px; transition:width .3s}
+.qtag{font-size:12px; color:var(--blue-d); background:var(--blue-l); padding:3px 10px; border-radius:99px; display:inline-block; margin-bottom:8px}
+.qtext{font-size:17px; line-height:1.85}
+.opts{margin-top:14px; display:flex; flex-direction:column; gap:10px}
+.opt{display:flex; gap:10px; text-align:left; width:100%; background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:13px; transition:.15s; font-size:15.5px; line-height:1.6}
+.opt:active{transform:scale(.985)}
+.opt .k{width:23px; height:23px; border-radius:8px; background:#f1f2f8; color:var(--gray); font-size:13px; display:flex; align-items:center; justify-content:center; flex:none; margin-top:2px}
+.opt.sel{border-color:var(--blue); background:var(--blue-l)}
+.opt.sel .k{background:var(--blue); color:#fff}
+.opt.right{border-color:var(--ok); background:var(--ok-bg)}
+.opt.right .k{background:var(--ok); color:#fff}
+.opt.wrong{border-color:var(--bad); background:var(--bad-bg)}
+.opt.wrong .k{background:var(--bad); color:#fff}
+.numbox{display:flex; gap:8px; margin-top:14px}
+.numbox input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:13px; padding:13px; font-size:17px; outline:none; font-family:"Cambria Math",Georgia,serif}
+.numbox input:focus{border-color:var(--blue)}
+.pad{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px}
+.pad button{background:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 0; font-size:15px; font-family:"Cambria Math",Georgia,serif}
+.pad button:active{background:var(--blue-l)}
+.ana{margin-top:14px; border-radius:14px; background:#fff; box-shadow:var(--sh); overflow:hidden}
+.ana summary{padding:13px 15px; font-weight:600; cursor:pointer; list-style:none}
+.ana[open] summary{border-bottom:1px dashed var(--line)}
+.ana summary::-webkit-details-marker{display:none}
+.ana .body{padding:0 15px 15px; font-size:14.5px; color:#444; border-top:1px dashed var(--line); margin-top:-4px; padding-top:12px; line-height:1.8}
+.verdict{border-radius:12px; padding:11px 13px; font-size:14.5px; margin-top:12px; display:none}
+.verdict.ok{display:block; background:var(--ok-bg); color:#12694a}
+.verdict.bad{display:block; background:var(--bad-bg); color:#b0292d}
+
+/* 弹层 */
+.mask{position:fixed; inset:0; background:rgba(20,24,35,.45); display:none; align-items:center; justify-content:center; z-index:60; padding:24px}
+.mask.on{display:flex}
+.modal{background:#fff; border-radius:20px; padding:22px; width:100%; max-width:360px; text-align:center; animation:pop .22s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.modal h3{margin:6px 0 6px; font-size:20px}
+.modal p{margin:4px 0; color:var(--gray); font-size:14px}
+.modal .btn{margin-top:12px}
+.modal .twob{display:flex; gap:10px}
+.modal .twob .btn{margin-top:12px}
+.stars{font-size:30px; letter-spacing:4px}
+
+/* 个人中心 */
+.tabs{display:flex; background:#e9ebf3; border-radius:12px; padding:3px; margin-bottom:14px}
+.tabs button{flex:1; padding:8px 0; border-radius:10px; font-size:14px; color:var(--gray)}
+.tabs button.on{background:#fff; color:var(--blue-d); font-weight:600; box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.cal{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center}
+.cal .d{aspect-ratio:1; border-radius:9px; background:#f1f2f8; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--gray)}
+.cal .d.has{background:var(--ok-bg); color:var(--ok); font-weight:700}
+.cal .d.today{outline:2px solid var(--blue)}
+.calh{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; font-size:11px; color:var(--gray); text-align:center; margin-bottom:6px}
+.wq{border-left:3px solid var(--bad); padding-left:11px; margin-bottom:14px}
+.wq .q{font-size:14.5px}
+.rank{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:14px}
+.rank .n{width:22px; height:22px; border-radius:7px; background:#f1f2f8; color:var(--gray); display:flex; align-items:center; justify-content:center; font-size:12px; flex:none}
+.rank .n.top{background:#fff5e2; color:var(--warn)}
+.setline{display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px dashed var(--line); font-size:14.5px}
+.sw{width:44px; height:25px; border-radius:99px; background:#d9dce6; position:relative; transition:.2s}
+.sw:after{content:""; position:absolute; top:2px; left:2px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--blue)}
+.sw.on:after{transform:translateX(19px)}
+.toast{position:fixed; left:50%; top:22%; transform:translateX(-50%); background:rgba(25,29,40,.9); color:#fff; padding:10px 18px; border-radius:12px; font-size:14px; z-index:99; opacity:0; transition:.25s; pointer-events:none}
+.toast.on{opacity:1}
+.katex{font-size:1em}
+footer{text-align:center; color:#a7abb8; font-size:12px; padding:14px 0 4px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 首页 -->
+  <section class="page on" id="p-home">
+    <div class="hero">
+      <div class="sub">MATH QUEST · 高数突围</div>
+      <h1>高数突围</h1>
+      <div class="sub">章节闯关 · 遗忘曲线智能复盘 · 单局 3–5 分钟</div>
+      <div class="lv" id="heroLv">Lv.1 高数萌新</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="stat3">
+        <div><b id="s-master">0</b><span class="muted">已掌握题</span></div>
+        <div><b id="s-rate">0%</b><span class="muted">总正确率</span></div>
+        <div><b id="s-done">0</b><span class="muted">累计答题</span></div>
+      </div>
+      <div class="bar"><i id="s-bar" style="width:0"></i></div>
+      <div class="muted" style="margin-top:6px" id="s-progress">题库进度 0 / 0</div>
+    </div>
+    <div class="today">
+      <div class="card">
+        <div class="between"><b>今日复习</b><span class="chip y" id="due-n">0 题</span></div>
+        <div class="muted" style="margin:6px 0 10px">按艾宾浩斯曲线到期，先清掉它</div>
+        <button class="btn sm" onclick="startReview()">进入复盘地牢</button>
+      </div>
+      <div class="card">
+        <div class="between"><b>错题急救包</b><span class="chip w" id="rescue-n">0 题</span></div>
+        <div class="muted" style="margin:6px 0 10px">连错 2 次的题，接下来 3 关必现</div>
+        <button class="btn sm sec" onclick="go('p-wrong')">去看错题本</button>
+      </div>
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn" onclick="renderMap();go('p-map')">进入关卡中心 · 开始闯关</button>
+    <div style="height:10px"></div>
+    <button class="btn sec" onclick="renderMe();go('p-me')">个人中心 / 学习数据</button>
+    <div class="hint" style="margin-top:12px">关卡中心汇总全部 42 个关卡与通关进度：未通关的关卡显示「进行中 x/n」，已通关的关卡可重新学习、练习或测试。进度保存在本设备，首次加载公式需要联网。</div>
+    <footer>v1.1 · 新增关卡中心与学习/练习/测试三模式 · 题库为示例题，可自行扩充</footer>
+  </section>
+
+  <!-- 关卡中心（首页） -->
+  <section class="page" id="p-map">
+    <div class="top"><button class="back" onclick="go('p-home')">‹</button><h2>关卡中心</h2></div>
+    <div class="maphead">
+      <div class="big" id="mapCleared">0 <small>/ 42 关已通关</small></div>
+      <div class="muted" id="mapNext">完成第 1 章第 1 关，开启你的高数突围</div>
+      <div class="stat4">
+        <div><b id="m-ch">0/7</b><span>章节通关</span></div>
+        <div><b id="m-lv">0/42</b><span>关卡通关</span></div>
+        <div><b id="m-q">0/0</b><span>题目掌握</span></div>
+        <div><b id="m-days">0</b><span>已学天数</span></div>
+      </div>
+    </div>
+    <div class="seg">
+      <button class="on" id="seg-ch" onclick="mapTab('ch')">按章节闯关</button>
+      <button id="seg-all" onclick="mapTab('all')">全部关卡</button>
+    </div>
+    <button class="nextbtn" id="nextBtn"></button>
+    <div style="height:12px"></div>
+    <div id="mapBox"></div>
+    <div class="hint" id="mapTip">共 <b id="tipTotal"></b> 关，已通关 <b id="tipPass"></b> 关，进行中 <b id="tipDoing"></b> 关。点任意已解锁关卡 → 可【进入闯关】/【重新学习】/【练习】/【测试】；未通关的关卡会标出「进行中 x/n」。</div>
+  </section>
+
+  <!-- 章节选择 -->
+  <section class="page" id="p-units">
+    <div class="top"><button class="back" onclick="go('p-home')">‹</button><h2>知识章节</h2></div>
+    <div id="unitList"></div>
+  </section>
+
+  <!-- 关卡列表 -->
+  <section class="page" id="p-levels">
+    <div class="top"><button class="back" onclick="renderUnits();go('p-units')">‹</button><h2 id="lvTitle">章节</h2></div>
+    <div class="card">
+      <div class="between"><span class="muted">章节掌握度</span><b id="lvPct">0%</b></div>
+      <div class="bar" style="margin-top:8px"><i id="lvBar" style="width:0"></i></div>
+    </div>
+    <div class="card"><div id="lvGrid"></div>
+      <div class="hint" id="lvTip"></div>
+    </div>
+    <div class="muted" style="text-align:center">每关 6 题 · 正确率 ≥70% 通关 · 3 点 HP</div>
+  </section>
+
+  <!-- 答题页 -->
+  <section class="page" id="p-quiz">
+    <div class="qhead">
+      <div style="min-width:0">
+        <div style="font-weight:700;font-size:15px" id="qTitle">关卡</div>
+        <div class="muted" id="qSub">第 1 题</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hp" id="qHp">♥♥♥</div>
+        <div class="muted" id="qScore">正确 0</div>
+      </div>
+    </div>
+    <div class="qbar"><i id="qProg" style="width:0"></i></div>
+    <div class="card">
+      <span class="qtag" id="qTag">考点</span>
+      <div class="qtext" id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+      <div id="qFill" style="display:none">
+        <div class="numbox">
+          <input id="fillIn" placeholder="输入答案，如 1/2、0、e^2、+inf" autocomplete="off">
+          <button class="btn sm" style="width:auto" onclick="submitFill()">提交</button>
+        </div>
+        <div class="pad" id="fillPad"></div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <details class="ana" id="qAna" style="display:none">
+        <summary>查看解析</summary>
+        <div class="body" id="qAnaBody"></div>
+      </details>
+    </div>
+    <button class="btn" id="qNext" onclick="nextQuestion()" style="display:none">下一题 ›</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" id="qQuit" onclick="quitQuiz()">退出本关（不计成绩）</button>
+  </section>
+
+  <!-- 错题本 -->
+  <section class="page" id="p-wrong">
+    <div class="top"><button class="back" onclick="renderMe();go('p-me')">‹</button><h2>错题本</h2></div>
+    <div id="wrongFilter" style="margin-bottom:12px"></div>
+    <div id="wrongList"></div>
+    <button class="btn sec" id="retryWrong" onclick="retryWrong()">重刷全部错题</button>
+  </section>
+
+  <!-- 个人中心 -->
+  <section class="page" id="p-me">
+    <div class="top"><button class="back" onclick="go('p-home')">‹</button><h2>个人中心</h2></div>
+    <div class="card" style="background:linear-gradient(140deg,#5b7bff,#4259d8);color:#fff">
+      <div class="between"><div><div class="muted" style="color:rgba(255,255,255,.85)" id="meTitle">Lv.1 高数萌新</div><b style="font-size:19px" id="meExp">0 EXP</b></div><div style="text-align:right"><div class="muted" style="color:rgba(255,255,255,.85)">积分 Coin</div><b style="font-size:19px" id="meCoin">0</b></div></div>
+      <div class="bar" style="background:rgba(255,255,255,.25);margin-top:10px"><i id="meExpBar" style="width:0;background:#fff"></i></div>
+      <div class="muted" style="color:rgba(255,255,255,.85);margin-top:6px" id="meNext">再通关 1 关升级</div>
+    </div>
+    <div class="tabs">
+      <button class="on" id="t-dash" onclick="meTab('dash')">数据看板</button>
+      <button id="t-rank" onclick="meTab('rank')">易错榜</button>
+      <button id="t-set" onclick="meTab('set')">设置</button>
+    </div>
+    <div id="meBox"></div>
+  </section>
+</div>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   《Math Quest：高数突围》前端原型
+   单文件 / 无后端 / localStorage 存档 / KaTeX 公式渲染
+   ============================================================ */
+
+/* ---------- 1. 题库（示例数据，可继续扩充） ---------- */
+const BANK = [
+  // ch1 函数与极限
+  {ch:1, k:'极限四则运算', type:'choice', q:'$$\\lim_{x\\to 2}\\frac{x^2-4}{x-2}=$$', o:['2','4','不存在','0'], a:1, ana:'约分：\\(\\frac{(x-2)(x+2)}{x-2}=x+2\\)，代入 \\(x=2\\) 得 4。'},
+  {ch:1, k:'两个重要极限', type:'choice', q:'$$\\lim_{x\\to 0}\\frac{\\sin 3x}{x}=$$', o:['1','3','1/3','0'], a:1, ana:'由 \\(\\lim_{u\\to0}\\frac{\\sin u}{u}=1\\)，原式 \\(=3\\cdot\\frac{\\sin 3x}{3x}=3\\)。'},
+  {ch:1, k:'无穷小等价替换', type:'fill', q:'$$\\lim_{x\\to 0}\\frac{1-\\cos x}{x^2}=$$', a:{n:1,d:2}, tol:0.01, unit:'', ana:'\\(1-\\cos x\\sim\\tfrac{1}{2}x^2\\)，故极限为 \\(\\tfrac{1}{2}\\)。'},
+  {ch:1, k:'无穷大阶的比较', type:'choice', q:'当 \\(x\\to 0\\) 时，与 \\(x\\) 等价无穷小的是', o:['\\(\\tan x\\)','\\(1-\\cos x\\)','\\(\\sqrt{1+x}-1\\)','\\(x^2\\)'], a:0, ana:'\\(\\tan x\\sim x\\)；\\(\\sqrt{1+x}-1\\sim\\frac{x}{2}\\)，\\(1-\\cos x\\sim\\frac{x^2}{2}\\)。'},
+  {ch:1, k:'连续与间断点', type:'choice', q:'\\(x=0\\) 是 \\(f(x)=\\frac{\\sin x}{x}\\) 的', o:['可去间断点','跳跃间断点','无穷间断点','连续点'], a:0, ana:'该点无定义但极限为 1，属第一类可去间断点。'},
+  {ch:1, k:'极限存在准则', type:'choice', q:'$$\\lim_{n\\to\\infty}\\left(1+\\frac{1}{n}\\right)^{2n}=$$', o:['\\(e\\)','\\(e^2\\)','2','1'], a:1, ana:'重要极限 \\(\\lim(1+\\frac1n)^n=e\\)，故为 \\(e^2\\)。'},
+  {ch:1, k:'无穷小量性质', type:'choice', q:'当 \\(x\\to 0\\) 时，\\(x\\sin\\frac{1}{x}\\) 是', o:['无穷小量','无穷大量','有界但非无穷小','无界变量'], a:0, ana:'\\(|\\sin\\frac1x|\\le 1\\)，无穷小乘有界函数仍为无穷小。'},
+  {ch:1, k:'等价无穷小求极限', type:'fill', q:'$$\\lim_{x\\to 0}\\frac{\\ln(1+2x)}{x}=$$', a:2, tol:0.01, ana:'\\(\\ln(1+2x)\\sim 2x\\)，故极限为 2。'},
+  {ch:1, k:'洛必达前的准备', type:'choice', q:'$$\\lim_{x\\to\\infty}\\frac{2x^3+x}{5x^3-1}=$$', o:['2/5','0','∞','1'], a:0, ana:'分子分母同除 \\(x^3\\)，只看最高次系数比：\\(2/5\\)。'},
+  {ch:1, k:'极限的保号性', type:'choice', q:'若 \\(\\lim_{x\\to x_0}f(x)=A>0\\)，则存在去心邻域内', o:['\\(f(x)>0\\)','\\(f(x)\\ge A\\)','\\(f(x)\\) 单调','\\(f(x_0)=A\\)'], a:0, ana:'极限保号性：极限为正，则去心邻域内函数值为正。'},
+  // ch2 导数与微分
+  {ch:2, k:'导数定义', type:'choice', q:'\\(f(x)=x^2\\) 在 \\(x=1\\) 处的导数为', o:['1','2','2x','0'], a:1, ana:'\\(f\u0027(x)=2x\\)，代入 \\(x=1\\) 得 2。'},
+  {ch:2, k:'复合函数求导', type:'choice', q:'设 \\(y=\\sin(2x+1)\\)，则 \\(y\u0027=\\)', o:['\\(\\cos(2x+1)\\)','\\(2\\cos(2x+1)\\)','\\(-2\\cos(2x+1)\\)','\\(2\\sin(2x+1)\\)'], a:1, ana:'链式法则：外层导数 \\(\\cos(2x+1)\\) 乘内层导数 2。'},
+  {ch:2, k:'复合函数求导', type:'choice', q:'设 \\(y=e^{-x^2}\\)，则 \\(y\u0027=\\)', o:['\\(e^{-x^2}\\)','\\(-2xe^{-x^2}\\)','\\(2xe^{-x^2}\\)','\\(-x e^{-x^2}\\)'], a:1, ana:'\\((-x^2)\u0027=-2x\\)，故 \\(y\u0027=-2xe^{-x^2}\\)。'},
+  {ch:2, k:'隐函数求导', type:'choice', q:'由 \\(x^2+y^2=4\\) 确定 \\(y=y(x)\\)，则 \\(y\u0027=\\)', o:['\\(-x/y\\)','\\(x/y\\)','\\(-y/x\\)','\\(-2x/2y\\) 以外的值'], a:0, ana:'两边对 x 求导：\\(2x+2yy\u0027=0\\)，得 \\(y\u0027=-\\frac{x}{y}\\)。'},
+  {ch:2, k:'对数求导法', type:'choice', q:'设 \\(y=x^x\\;(x>0)\\)，则 \\(y\u0027=\\)', o:['\\(x\\cdot x^{x-1}\\)','\\(x^x(\\ln x+1)\\)','\\(x^x\\ln x\\)','\\(x^{x-1}\\)'], a:1, ana:'取对数 \\(\\ln y=x\\ln x\\)，求导得 \\(y\u0027/y=\\ln x+1\\)。'},
+  {ch:2, k:'微分概念', type:'choice', q:'\\(d(\\ln x)=\\)', o:['\\(\\frac{1}{x}\\)','\\(\\frac{1}{x}dx\\)','\\(x dx\\)','\\(\\ln x\\,dx\\)'], a:1, ana:'微分 \\(dy=f\u0027(x)dx=\\frac{1}{x}dx\\)，不能漏掉 \\(dx\\)。'},
+  {ch:2, k:'参数方程求导', type:'choice', q:'\\(x=t^2,\\ y=t^3\\)，则 \\(\\frac{dy}{dx}=\\)', o:['\\(\\frac{3}{2}t\\)','\\(\\frac{2}{3t}\\)','\\(3t^2\\)','\\(\\frac{3t^2}{2t}\\) 以外的值'], a:0, ana:'\\(dy/dx=(dy/dt)/(dx/dt)=3t^2/(2t)=\\frac32 t\\)。'},
+  {ch:2, k:'反函数求导', type:'fill', q:'设 \\(y=\\arcsin x\\)，它在 0 处的导数 =', a:1, tol:0.01, ana:'\\((\\arcsin x)^{\\prime}=\\frac{1}{\\sqrt{1-x^2}}\\)，代入 0 得 1。'},
+  {ch:2, k:'可导与连续', type:'choice', q:'函数在某点可导，则在该点一定', o:['连续','可导的导函数连续','有极值','单调'], a:0, ana:'可导 ⇒ 连续，反之不成立（如 \\(|x|\\) 在 0 处）。'},
+  {ch:2, k:'高阶导数', type:'choice', q:'设 \\(y=xe^x\\)，则二阶导数 \\(y^{\\prime\\prime}=\\)', o:['\\(e^x\\)','\\((x+2)e^x\\)','\\((x+1)e^x\\)','\\(xe^x\\)'], a:1, ana:'\\(y\u0027=(x+1)e^x\\)，再求导得 \\((x+2)e^x\\)。'},
+  // ch3 微分中值定理与导数应用
+  {ch:3, k:'极值判别', type:'choice', q:'\\(f(x)=x^3-3x\\) 的极大值点为', o:['\\(x=1\\)','\\(x=-1\\)','\\(x=0\\)','无极大值'], a:1, ana:'\\(f^{\\prime}=3x^2-3=0\\Rightarrow x=\\pm 1\\)。当 \\(x<-1\\) 时 \\(f^{\\prime}>0\\)，当 \\(-1<x<1\\) 时 \\(f^{\\prime}<0\\)，导数由正变负，所以 \\(x=-1\\) 是极大值点，\\(x=1\\) 是极小值点。'},
+  {ch:3, k:'罗尔定理', type:'choice', q:'罗尔定理的三个条件不包括', o:['闭区间连续','开区间可导','端点函数值相等','函数单调'], a:3, ana:'三个条件是：闭区间连续、开区间可导、\\(f(a)=f(b)\\)；单调性不是条件。'},
+  {ch:3, k:'凹凸性与拐点', type:'choice', q:'\\(y=x^3\\) 的拐点是', o:['\\((0,0)\\)','\\((1,1)\\)','不存在','\\((-1,-1)\\)'], a:0, ana:'\\(y\u0027\u0027=6x\\)，在 \\(x=0\\) 两侧变号，故 \\((0,0)\\) 为拐点。'},
+  {ch:3, k:'洛必达法则', type:'fill', q:'$$\\lim_{x\\to 0}\\frac{e^x-1}{x}=$$', a:1, tol:0.01, ana:'\\(0/0\\) 型，上下求导得 \\(e^x/1\\to 1\\)。'},
+  {ch:3, k:'洛必达法则', type:'fill', q:'$$\\lim_{x\\to 0^+}x\\ln x=$$', a:0, tol:0.01, ana:'化为 \\(\\frac{\\ln x}{1/x}\\)，求导得 \\(\\frac{1/x}{-1/x^2}=-x\\to 0\\)。'},
+  {ch:3, k:'函数单调性', type:'choice', q:'\\(f(x)=x-\\ln x\\;(x>0)\\) 的单调递减区间是', o:['\\((0,1)\\)','\\((1,+\\infty)\\)','无','\\((0,+\\infty)\\)'], a:0, ana:'\\(f\u0027=1-\\frac1x=\\frac{x-1}{x}\\)，当 \\(0<x<1\\) 时 \\(f\u0027<0\\)。'},
+  {ch:3, k:'最值应用', type:'choice', q:'\\(f(x)=x^2\\) 在 \\([-1,2]\\) 上的最大值为', o:['1','2','4','0'], a:2, ana:'比较端点与驻点：\\(f(-1)=1,f(0)=0,f(2)=4\\)，最大值 4。'},
+  {ch:3, k:'渐近线', type:'choice', q:'曲线 \\(y=\\frac{1}{x-1}\\) 的水平渐近线是', o:['\\(y=0\\)','\\(y=1\\)','\\(x=1\\)','无'], a:0, ana:'\\(x\\to\\infty\\) 时 \\(y\\to 0\\)，故水平渐近线 \\(y=0\\)；\\(x=1\\) 是垂直渐近线。'},
+  {ch:3, k:'中值定理证明', type:'choice', q:'拉格朗日中值定理结论是存在 \\(\\xi\\) 使', o:['\\(f\u0027(\\xi)=\\frac{f(b)-f(a)}{b-a}\\)','\\(f(\\xi)=0\\)','\\(f\u0027(\\xi)=0\\)','\\(f(b)=f(a)\\)'], a:0, ana:'这是拉格朗日中值定理的标准形式；\\(f\u0027(\\xi)=0\\) 是罗尔结论。'},
+  {ch:3, k:'泰勒公式', type:'choice', q:'\\(e^x\\) 在 \\(x=0\\) 处的麦克劳林展开前三项为', o:['\\(1+x+x^2\\)','\\(1+x+\\frac{x^2}{2}\\)','\\(1+x+\\frac{x^2}{3}\\)','\\(x+\\frac{x^2}{2}\\)'], a:1, ana:'\\(e^x=1+x+\\frac{x^2}{2!}+\\frac{x^3}{3!}+\\cdots\\)。'},
+  // ch4 不定积分
+  {ch:4, k:'基本积分公式', type:'choice', q:'$$\\int \\cos x\\,dx=$$', o:['\\(\\sin x+C\\)','\\(-\\sin x+C\\)','\\(\\cos x+C\\)','\\(\\tan x+C\\)'], a:0, ana:'因为 \\((\\sin x)^{\\prime}=\\cos x\\)，不定积分千万别漏掉常数 \\(C\\)。'},
+  {ch:4, k:'凑微分', type:'choice', q:'$$\\int 2x e^{x^2}dx=$$', o:['\\(e^{x^2}+C\\)','\\(2e^{x^2}+C\\)','\\(xe^{x^2}+C\\)','\\(\\frac12 e^{x^2}+C\\)'], a:0, ana:'\\(d(x^2)=2xdx\\)，原式 \\(=\\int e^{x^2}d(x^2)=e^{x^2}+C\\)。'},
+  {ch:4, k:'分部积分', type:'choice', q:'$$\\int x e^x dx=$$', o:['\\((x-1)e^x+C\\)','\\((x+1)e^x+C\\)','\\(xe^x+C\\)','\\(\\frac12x^2e^x+C\\)'], a:0, ana:'分部：\\(xe^x-\\int e^xdx=(x-1)e^x+C\\)。'},
+  {ch:4, k:'凑微分', type:'fill', q:'$$\\int \\frac{1}{1+x^2}dx=$$（答案末尾写 +C）', a:0, tol:0, unit:'+C', ana:'基本公式：\\(\\arctan x+C\\)。'},
+  {ch:4, k:'有理函数积分', type:'choice', q:'$$\\int\\frac{1}{x}dx=$$', o:['\\(\\ln|x|+C\\)','\\(\\ln x+C\\)','\\(-\\frac{1}{x^2}+C\\)','\\(\\frac{1}{x}+C\\)'], a:0, ana:'必须写绝对值：\\(\\ln|x|+C\\)。'},
+  {ch:4, k:'三角换元', type:'choice', q:'$$\\int \\sin^2 x\\,dx=$$', o:['\\(\\frac{x}{2}-\\frac{\\sin 2x}{4}+C\\)','\\(\\frac{x}{2}+\\frac{\\sin 2x}{4}+C\\)','\\(-\\cos^2x+C\\)','\\(\\frac{\\sin2x}{2}+C\\)'], a:0, ana:'降幂 \\(\\sin^2x=\\frac{1-\\cos2x}{2}\\)，积分得 \\(\\frac x2-\\frac{\\sin2x}{4}+C\\)。'},
+  {ch:4, k:'换元积分', type:'choice', q:'$$\\int \\frac{\\ln x}{x}dx=$$', o:['\\(\\frac12\\ln^2x+C\\)','\\(\\ln^2x+C\\)','\\(\\frac{1}{x^2}+C\\)','\\(\\ln(\\ln x)+C\\)'], a:0, ana:'\\(d(\\ln x)=\\frac{dx}{x}\\)，得 \\(\\int\\ln x\\,d(\\ln x)=\\frac12\\ln^2x+C\\)。'},
+  {ch:4, k:'根式换元', type:'choice', q:'$$\\int \\frac{1}{\\sqrt{1-x^2}}dx=$$', o:['\\(\\arcsin x+C\\)','\\(\\arccos x+C\\)','\\(\\arctan x+C\\)','\\(\\ln|1-x^2|+C\\)'], a:0, ana:'基本公式 \\(\\int\\frac{dx}{\\sqrt{1-x^2}}=\\arcsin x+C\\)。'},
+  {ch:4, k:'简单有理式', type:'fill', q:'$$\\int_0^{} 2x\\,dx$$ 的原函数为（写 +C）', a:1, tol:0.01, unit:'+C', ana:'\\(\\int 2xdx=x^2+C\\)。'},
+  {ch:4, k:'分部积分进阶', type:'choice', q:'$$\\int \\ln x\\,dx=$$', o:['\\(x\\ln x-x+C\\)','\\(x\\ln x+C\\)','\\(\\frac{1}{x}+C\\)','\\(x\\ln x+x+C\\)'], a:0, ana:'分部：\\(x\\ln x-\\int x\\cdot\\frac1xdx=x\\ln x-x+C\\)。'},
+  // ch5 定积分
+  {ch:5, k:'牛顿-莱布尼茨', type:'fill', q:'$$\\int_0^{1} x^2 dx=$$', a:{n:1,d:3}, tol:0.01, unit:'', ana:'原函数 \\(\\frac{x^3}{3}\\)，代入上下限得 \\(\\frac13\\)。'},
+  {ch:5, k:'定积分几何意义', type:'choice', q:'$$\\int_{-1}^{1} x^3 dx=$$', o:['0','2','1/2','1'], a:0, ana:'奇函数在对称区间上的积分为 0。'},
+  {ch:5, k:'对称区间积分', type:'choice', q:'$$\\int_{-\\pi/2}^{\\pi/2}(\\sin x+x^2)dx=$$', o:['\\(\\frac{\\pi^3}{12}\\)','0','\\(\\frac{\\pi^3}{6}\\)','\\(2\\)'], a:0, ana:'\\(\\sin x\\) 为奇函数积分 0；\\(2\\int_0^{\\pi/2}x^2dx=2\\cdot\\frac{\\pi^3}{24}=\\frac{\\pi^3}{12}\\)。'},
+  {ch:5, k:'换元积分', type:'fill', q:'$$\\int_0^{\\pi} \\sin x\\,dx=$$', a:2, tol:0.01, ana:'\\([-\\cos x]_0^{\\pi}=1+1=2\\)。'},
+  {ch:5, k:'变限积分求导', type:'choice', q:'设 \\(F(x)=\\int_0^{x}\\cos t\\,dt\\)，则 \\(F\u0027(x)=\\)', o:['\\(\\cos x\\)','\\(-\\sin x\\)','\\(\\sin x\\)','\\(\\cos x-1\\)'], a:0, ana:'变上限积分求导：把 \\(t\\) 换成 \\(x\\)，即 \\(\\cos x\\)。'},
+  {ch:5, k:'反常积分', type:'choice', q:'$$\\int_1^{+\\infty}\\frac{1}{x^2}dx=$$', o:['1','发散','1/2','∞'], a:0, ana:'\\([-\\frac1x]_1^{+\\infty}=0+1=1\\)，收敛。'},
+  {ch:5, k:'积分中值定理', type:'choice', q:'\\(\\int_a^b f(x)dx=f(\\xi)(b-a)\\) 成立要求 \\(f\\) 在 \\([a,b]\\) 上', o:['连续','可导','单调','有界即可'], a:0, ana:'积分中值定理要求函数在闭区间上连续。'},
+  {ch:5, k:'面积计算', type:'choice', q:'由 \\(y=x^2\\) 与 \\(y=x\\) 围成图形的面积为', o:['1/6','1/2','1/3','1'], a:0, ana:'\\(\\int_0^1(x-x^2)dx=\\frac12-\\frac13=\\frac16\\)。'},
+  {ch:5, k:'定积分性质', type:'choice', q:'若 \\(f\\) 为偶函数，则 \\(\\int_{-a}^{a}f(x)dx=\\)', o:['\\(2\\int_0^a f(x)dx\\)','0','\\(\\int_0^a f(x)dx\\)','无法判断'], a:0, ana:'偶函数对称区间积分等于半区间积分的 2 倍。'},
+  {ch:5, k:'分部积分（定积分）', type:'fill', q:'$$\\int_0^{1} x e^x dx=$$', a:1, tol:0.01, ana:'\\([(x-1)e^x]_0^1=0-(-1)=1\\)。'},
+  // ch6 多元函数微积分
+  {ch:6, k:'偏导数', type:'choice', q:'设 \\(z=x^2y\\)，则 \\(\\frac{\\partial z}{\\partial x}=\\)', o:['\\(2xy\\)','\\(x^2\\)','\\(2x\\)','\\(xy^2\\)'], a:0, ana:'对 \\(x\\) 求导时把 \\(y\\) 看作常数，得 \\(2xy\\)。'},
+  {ch:6, k:'全微分', type:'choice', q:'设 \\(z=x^2+y^2\\)，则 \\(dz=\\)', o:['\\(2xdx+2ydy\\)','\\(2x+2y\\)','\\(xdx+ydy\\)','\\(2xydxdy\\)'], a:0, ana:'\\(dz=z_xdx+z_ydy=2xdx+2ydy\\)。'},
+  {ch:6, k:'多元复合求导', type:'choice', q:'\\(z=f(x,y),\\ x=x(t),\\ y=y(t)\\)，则 \\(\\frac{dz}{dt}=\\)', o:['\\(f_x\\frac{dx}{dt}+f_y\\frac{dy}{dt}\\)','\\(f_x+f_y\\)','\\(f_x\\frac{dy}{dt}\\)','\\(f_{xx}\\)'], a:0, ana:'全导数公式（链式法则）：各路径相加。'},
+  {ch:6, k:'二阶偏导', type:'choice', q:'设 \\(z=x^2y^3\\)，则 \\(z_{xy}=\\)', o:['\\(6xy^2\\)','\\(2xy^3\\)','\\(3x^2y^2\\)','\\(6x^2y\\)'], a:0, ana:'先对 \\(x\\) 得 \\(2xy^3\\)，再对 \\(y\\) 得 \\(6xy^2\\)。'},
+  {ch:6, k:'二次积分', type:'fill', q:'$$\\int_0^1\\!\\int_0^1 xy\\,dxdy=$$', a:{n:1,d:4}, tol:0.01, ana:'可分离：\\((\\int_0^1x dx)(\\int_0^1y dy)=\\frac12\\cdot\\frac12=\\frac14\\)。'},
+  {ch:6, k:'多元极值', type:'choice', q:'\\(f(x,y)=x^2+y^2\\) 的驻点 \\((0,0)\\) 是', o:['极小值点','极大值点','非极值点','鞍点'], a:0, ana:'\\(f_{xx}=2>0,\\ AC-B^2=4>0\\)，为极小值点。'},
+  {ch:6, k:'积分区域', type:'choice', q:'交换积分次序后，\\(\\int_0^1dx\\int_x^1 f\\,dy\\) 等于', o:['\\(\\int_0^1dy\\int_0^y f\\,dx\\)','\\(\\int_0^1dy\\int_y^1 f\\,dx\\)','\\(\\int_0^1dy\\int_0^1 f\\,dx\\)','\\(\\int_x^1dy\\int_0^1 f\\,dx\\)'], a:0, ana:'区域为 \\(0\\le x\\le y\\le 1\\)，换序后 \\(0\\le y\\le 1,\\ 0\\le x\\le y\\)。'},
+  {ch:6, k:'偏导存在与连续', type:'choice', q:'二元函数在某点可微，则在该点', o:['连续且偏导存在','一定二阶可导','偏导连续','一定有极值'], a:0, ana:'可微 ⇒ 连续且偏导存在；偏导连续是可微的充分条件而非必要。'},
+  {ch:6, k:'方向导数与梯度', type:'choice', q:'\\(z=x^2+y^2\\) 在 \\((1,2)\\) 处的梯度为', o:['\\((2,4)\\)','\\((1,2)\\)','\\((2,2)\\)','\\(4\\)'], a:0, ana:'\\(\\nabla z=(2x,2y)|_{(1,2)}=(2,4)\\)。'},
+  {ch:6, k:'极坐标二重积分', type:'choice', q:'极坐标下面积元素 \\(d\\sigma\\) 等于', o:['\\(r\\,drd\\theta\\)','\\(drd\\theta\\)','\\(r^2drd\\theta\\)','\\(dxdy\\)'], a:0, ana:'雅可比行列式带来系数 \\(r\\)，故 \\(d\\sigma=r\\,drd\\theta\\)。'},
+  // ch7 微分方程
+  {ch:7, k:'微分方程阶', type:'choice', q:'方程 \\(y\u0027\u0027+y\u0027-2y=0\\) 的阶数是', o:['2','1','3','0'], a:0, ana:'阶数由最高阶导数决定，最高为 \\(y\u0027\u0027\\)，故为二阶。'},
+  {ch:7, k:'可分离变量', type:'choice', q:'方程 \\(y^{\\prime}=2y\\) 的通解是', o:['\\(y=Ce^{2x}\\)','\\(y=Ce^{x}\\)','\\(y=2x+C\\)','\\(y=Ce^{-2x}\\)'], a:0, ana:'\\(\\frac{dy}{y}=2dx\\Rightarrow \\ln|y|=2x+C_1\\)，即 \\(y=Ce^{2x}\\)。'},
+  {ch:7, k:'一阶线性方程', type:'choice', q:'方程 \\(y^{\\prime}+\\frac{1}{x}y=x\\) 的通解为', o:['\\(y=\\frac{x^2}{3}+\\frac{C}{x}\\)','\\(y=\\frac{x^2}{2}+Cx\\)','\\(y=x^2+C\\)','\\(y=\\frac{x}{3}+C\\)'], a:0, ana:'积分因子 \\(e^{\\int\\frac1xdx}=x\\)，\\((xy)\u0027=x^2\\Rightarrow xy=\\frac{x^3}{3}+C\\)。'},
+  {ch:7, k:'二阶常系数齐次', type:'choice', q:'\\(y\u0027\u0027-3y\u0027+2y=0\\) 的通解为', o:['\\(y=C_1e^{x}+C_2e^{2x}\\)','\\(y=(C_1+C_2x)e^{x}\\)','\\(y=C_1e^{-x}+C_2e^{-2x}\\)','\\(y=C_1\\cos x+C_2\\sin x\\)'], a:0, ana:'特征方程 \\(r^2-3r+2=0\\)，\\(r=1,2\\)，两不等实根。'},
+  {ch:7, k:'特解形式', type:'choice', q:'\\(y\u0027\u0027+y=0\\) 的通解为', o:['\\(y=C_1\\cos x+C_2\\sin x\\)','\\(y=C_1e^{x}+C_2e^{-x}\\)','\\(y=Cx\\)','\\(y=C_1+C_2x\\)'], a:0, ana:'特征根 \\(r=\\pm i\\)，共轭虚根对应三角函数形式。'},
+  {ch:7, k:'初值问题', type:'fill', q:'设 \\(y^{\\prime}=y\\)，且 \\(y(0)=1\\)，求 \\(y(1)=\\)（按 e^1 的格式输入）', a:'e^1', ana:'解得 \\(y=e^x\\)，代入 \\(x=1\\) 得 \\(e\\)。'},
+  {ch:7, k:'通解与特解', type:'choice', q:'二阶微分方程通解中任意常数的个数一般为', o:['2 个','1 个','3 个','0 个'], a:0, ana:'通解中独立任意常数个数等于方程阶数。'},
+  {ch:7, k:'可降阶方程', type:'choice', q:'\\(y^{\\prime\\prime}=x\\) 积分两次后的通解为', o:['\\(y=\\frac{x^3}{6}+C_1x+C_2\\)','\\(y=\\frac{x^2}{2}+C\\)','\\(y=x^3+C\\)','\\(y=\\frac{x^3}{3}+C_1x+C_2\\)'], a:0, ana:'\\(y\u0027=\\frac{x^2}{2}+C_1\\)，再积分得 \\(\\frac{x^3}{6}+C_1x+C_2\\)。'},
+  {ch:7, k:'齐次方程', type:'choice', q:'方程 \\(y^{\\prime}=\\frac{y}{x}\\) 的通解为', o:['\\(y=Cx\\)','\\(y=Ce^x\\)','\\(y=x+C\\)','\\(y=\\frac{C}{x}\\)'], a:0, ana:'令 \\(u=\\frac{y}{x}\\)，得 \\(xu^{\\prime}=0\\)，即 \\(y=Cx\\)。'},
+  {ch:7, k:'方程建模', type:'choice', q:'某量增长速率与自身成正比，其满足的方程是', o:['\\(y\u0027=ky\\)','\\(y\u0027=kx\\)','\\(y\u0027\u0027=ky\\)','\\(y=ky\u0027\\ּ\\)'], a:0, ana:'“变化率正比于自身”即 \\(y^{\\prime}=ky\\)，解是指数增长。'},,
+  {ch:1, k:'极限四则运算', type:'choice', q:'$$\lim_{x\to 3}\frac{x^2-9}{x-3}=$$', o:['6','3','不存在','0'], a:1, ana:'约分：\(\frac{(x-3)(x+3)}{x-3}=x+3\to6\)。'},
+  {ch:1, k:'无穷小比较', type:'choice', q:'当 \(x\to0\) 时，\(1-\cos x\) 是 \(x^2\) 的', o:['高阶无穷小','同阶但不等价','等价无穷小','低阶无穷小'], a:1, ana:'\(1-\cos x\sim\frac12 x^2\)，比值为 \(\frac12\)，同阶但不等价。'},
+  {ch:1, k:'间断点分类', type:'choice', q:'$$f(x)=\frac{x^2-1}{x-1}\ \text{的}\ x=1\ \text{是}$$', o:['可去间断点','跳跃间断点','无穷间断点','连续点'], a:0, ana:'约分后 \(f=x+1\)，左右极限都是 2，但无定义 → 可去间断点。'},
+  {ch:1, k:'极限存在准则', type:'choice', q:'下列说法正确的是', o:['有界数列一定收敛','单调有界数列一定收敛','收敛数列一定单调','子列收敛则原数列收敛'], a:1, ana:'单调有界原理。反例：\((-1)^n\) 有界但不收敛。'},
+  {ch:1, k:'等价无穷小替换', type:'fill', q:'$$\lim_{x\to 0}\frac{\tan 5x}{x}=$$', a:5, tol:0.01, ana:'\(\tan 5x\sim5x\)，结果为 5。'},
+  {ch:1, k:'无穷小阶数', type:'fill', q:'$$\lim_{x\to 0}\frac{\sin 2x}{x}=$$', a:2, tol:0.01, ana:'\(\sin 2x\sim 2x\)，结果为 2。'},
+  {ch:2, k:'导数定义', type:'choice', q:'$$f(x)=|x|\ \text{在}\ x=0\ \text{处}$$', o:['连续且可导','连续但不可导','不连续','左右导数都为 1'], a:1, ana:'左导数 -1，右导数 1，不相等 → 不可导，但连续。'},
+  {ch:2, k:'复合函数求导', type:'choice', q:'$$y=\sin(3x+1)$$，则 \(y\'\) 等于', o:['\(\cos(3x+1)\)','\(3\cos(3x+1)\)','\(-3\cos(3x+1)\)','\(3\sin(3x+1)\)'], a:1, ana:'链式法则：外层导数 × 内层导数 \(3\cos(3x+1)\)。'},
+  {ch:2, k:'隐函数求导', type:'choice', q:'由 \(x^2+y^2=25\) 求 \(y\'\)', o:['\(-\dfrac{x}{y}\)','\(\dfrac{x}{y}\)','\(-\dfrac{y}{x}\)','\(\dfrac{y}{x}\)'], a:0, ana:'两边求导 \(2x+2yy\'=0\Rightarrow y\'=-x/y\)。'},
+  {ch:2, k:'微分概念', type:'choice', q:'\(dy\) 与 \(\Delta y\) 的关系是', o:['\(dy=\Delta y\)','\(dy\) 是 \(\Delta y\) 的线性主部','\(dy>\Delta y\) 恒成立','毫无关系'], a:1, ana:'\(dy=f\'(x)\Delta x\)，\(\Delta y=dy+o(\Delta x)\)。'},
+  {ch:2, k:'参数方程求导', type:'fill', q:'$$x=t^2,\ y=t^3,\ \frac{dy}{dx}\Big|_{t=2}=$$', a:3, tol:0.01, ana:'\(\frac{dy}{dx}=\frac{3t^2}{2t}=\frac32t\)，\(t=2\) 时为 3。'},
+  {ch:2, k:'对数求导', type:'fill', q:'$$y=x^x\ (x>0)$$，则 \(y\'|_{x=1}\) 等于', a:1, tol:0.01, ana:'\(\ln y=x\ln x\)，\(y\'=x^x(\ln x+1)\)，\(x=1\) 时为 1。'},
+  {ch:3, k:'罗尔定理', type:'choice', q:'罗尔定理的条件不包括', o:['闭区间连续','开区间可导','端点函数值相等','二阶可导'], a:3, ana:'只需连续、可导、\(f(a)=f(b)\) 三个条件。'},
+  {ch:3, k:'极值判定', type:'choice', q:'$$f(x)=x^3-3x\ \text{的极大值点是}$$', o:['\(x=1\)','\(x=-1\)','\(x=0\)','无极大值'], a:1, ana:'\(f\'=3x^2-3\)，\(x=-1\) 处导数由正变负 → 极大值点。'},
+  {ch:3, k:'洛必达法则', type:'fill', q:'$$\lim_{x\to 0}\frac{1-\cos x}{x^2}=$$', a:0.5, tol:0.01, ana:'用洛必达或等价无穷小：\(\frac12\)。'},
+  {ch:3, k:'凹凸性', type:'choice', q:'$$f\'(x)>0\ \text{说明曲线}$$', o:['单调增','单调减','凹（上凹）','凸（上凸）'], a:2, ana:'\(f\'>0\) 为凹（凹向上），切线在曲线下方。'},
+  {ch:3, k:'泰勒展开', type:'choice', q:'$$e^x\ \text{在}\ x=0\ \text{的展开前三项为}$$', o:['\(1+x+x^2\)','\(1+x+\dfrac{x^2}{2}\)','\(x+\dfrac{x^2}{2}+\dfrac{x^3}{6}\)','\(1+x^2+\dfrac{x^4}{2}\)'], a:1, ana:'\(e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots\)。'},
+  {ch:3, k:'最值应用', type:'fill', q:'周长固定为 4 的矩形，面积最大时的边长是', a:1, tol:0.01, ana:'正方形时面积最大，边长 \(4/4=1\)。'},
+  {ch:4, k:'基本积分公式', type:'choice', q:'$$\int \frac{1}{1+x^2}dx=$$', o:['\(\ln(1+x^2)+C\)','\(\arctan x+C\)','\(\arcsin x+C\)','\(\dfrac{1}{1+x^2}+C\)'], a:1, ana:'基本公式：\((\arctan x)\'=\frac{1}{1+x^2}\)。'},
+  {ch:4, k:'第一类换元', type:'fill', q:'$$\int 2x e^{x^2}dx$$（只填不含 \(C\) 的部分）', a:'e^{x^2}', tol:0.01, ana:'令 \(u=x^2\)，\(\int e^u du=e^u+C\)。'},
+  {ch:4, k:'分部积分', type:'choice', q:'$$\int x e^x dx=$$', o:['\(xe^x-e^x+C\)','\(xe^x+e^x+C\)','\(e^x+C\)','\(\dfrac{x^2}{2}e^x+C\)'], a:0, ana:'\(\int u\,dv=uv-\int v\,du\)：\(xe^x-e^x+C\)。'},
+  {ch:4, k:'三角积分', type:'choice', q:'$$\int \sin^2 x\, dx=$$', o:['\(\dfrac{x}{2}-\dfrac{\sin 2x}{4}+C\)','\(\dfrac{x}{2}+\dfrac{\sin 2x}{4}+C\)','\(-\cos^2 x+C\)','\(\dfrac{\sin^3 x}{3}+C\)'], a:0, ana:'降幂 \(\sin^2x=\frac{1-\cos2x}{2}\)。'},
+  {ch:4, k:'有理函数积分', type:'choice', q:'$$\int\frac{1}{x^2-1}dx=$$', o:['\(\ln|x^2-1|+C\)','\(\dfrac12\ln\left|\dfrac{x-1}{x+1}\right|+C\)','\(\arctan x+C\)','\(\ln|x-1|+C\)'], a:1, ana:'部分分式：\(\frac12(\frac{1}{x-1}-\frac{1}{x+1})\)。'},
+  {ch:4, k:'幂函数积分', type:'fill', q:'$$\int_0^{4}\sqrt{x}\,dx$$（保留 4 位小数）', a:5.3333, tol:0.002, ana:'\(\frac23 x^{3/2}\big|_0^4=\frac23\times8=\frac{16}{3}\approx5.3333\)。'},
+  {ch:5, k:'牛莱公式', type:'fill', q:'$$\int_{-1}^{1} x^3\, dx=$$', a:0, tol:0.01, ana:'奇函数在对称区间积分为 0。'},
+  {ch:5, k:'变限积分求导', type:'choice', q:'$$\frac{d}{dx}\int_0^{x^2}\sin t\,dt=$$', o:['\(\sin(x^2)\)','\(2x\sin(x^2)\)','\(\cos(x^2)-1\)','\(2x\cos(x^2)\)'], a:1, ana:'变限求导要乘上限的导数：\(2x\sin(x^2)\)。'},
+  {ch:5, k:'奇偶对称性', type:'choice', q:'$$\int_{-\pi}^{\pi}(\sin x+x\cos x)\,dx=$$', o:['\(2\pi\)','\(0\)','\(\pi\)','\(-2\pi\)'], a:1, ana:'被积函数是奇函数，对称区间积分为 0。'},
+  {ch:5, k:'定积分换元', type:'fill', q:'$$\int_0^{1}\frac{x}{1+x^2}dx$$（保留 4 位小数）', a:0.3466, tol:0.002, ana:'\(\frac12\ln(1+x^2)\big|_0^1=\frac12\ln2\approx0.3466\)。'},
+  {ch:5, k:'面积计算', type:'choice', q:'$$y=x^2\ \text{与}\ y=x\ \text{围成图形面积}$$', o:['\(\dfrac16\)','\(\dfrac13\)','\(\dfrac12\)','\(1\)'], a:0, ana:'\(\int_0^1(x-x^2)dx=\frac12-\frac13=\frac16\)。'},
+  {ch:5, k:'周期函数积分', type:'fill', q:'$$\int_0^{2\pi}\sin x\,dx=$$', a:0, tol:0.01, ana:'一整个周期上正弦积分为 0。'},
+  {ch:6, k:'偏导数', type:'choice', q:'$$z=x^2y+\sin y,\ \frac{\partial z}{\partial x}=$$', o:['\(2xy+\cos y\)','\(2xy\)','\(x^2+\cos y\)','\(2x\)'], a:1, ana:'对 \(x\) 求偏导时把 \(y\) 看作常数：\(2xy\)。'},
+  {ch:6, k:'多元复合求导', type:'choice', q:'$$z=f(x,y),\ x=r\cos\theta,\ y=r\sin\theta$$，则 \(z_r\) 等于', o:['\(f_x\cos\theta+f_y\sin\theta\)','\(f_x+f_y\)','\(-f_x\sin\theta+f_y\cos\theta\)','\(rf_x\)'], a:0, ana:'链式法则：\(z_r=f_x x_r+f_y y_r\)。'},
+  {ch:6, k:'二重积分', type:'fill', q:'$$\iint_D 1\, d\sigma,\ D:\ x^2+y^2\le 4$$（保留 2 位小数）', a:12.57, tol:0.02, ana:'即圆面积 \(\pi R^2=4\pi\approx12.57\)。'},
+  {ch:6, k:'全微分', type:'choice', q:'$$z=xy,\ dz=$$', o:['\(x\,dy+y\,dx\)','\(dx\,dy\)','\(y\,dx\)','\(x\,dy\)'], a:0, ana:'\(dz=z_x dx+z_y dy=y\,dx+x\,dy\)。'},
+  {ch:6, k:'极值必要条件', type:'choice', q:'可微函数 \(f(x,y)\) 在 \((x_0,y_0)\) 取得极值的必要条件是', o:['\(f_{xx}>0\)','\(f_x=f_y=0\)','\(AC-B^2>0\)','\(f=0\)'], a:1, ana:'驻点条件：两个一阶偏导都为 0。'},
+  {ch:6, k:'交换积分次序', type:'choice', q:'$$\int_0^1 dx\int_x^1 f(x,y)\,dy$$ 交换次序后为', o:['\(\int_0^1 dy\int_0^y f\,dx\)','\(\int_0^1 dy\int_y^1 f\,dx\)','\(\int_0^1 dy\int_0^1 f\,dx\)','\(\int_x^1 dy\int_0^1 f\,dx\)'], a:0, ana:'区域 \(0\le x\le y\le1\)，先对 \(x\) 积分。'},
+  {ch:7, k:'可分离变量', type:'choice', q:'$$y\'=2xy\ \text{的通解为}$$', o:['\(y=Ce^{x^2}\)','\(y=Ce^{2x}\)','\(y=x^2+C\)','\(y=C\sin x\)'], a:0, ana:'\(\frac{dy}{y}=2x\,dx\Rightarrow\ln|y|=x^2+C\)。'},
+  {ch:7, k:'一阶线性', type:'fill', q:'$$y\'+y=0,\ y(0)=1$$，则 \(y(\ln 2)\) 等于', a:0.5, tol:0.005, ana:'\(y=Ce^{-x}\)，由 \(y(0)=1\) 得 \(C=1\)，\(y(\ln2)=\frac12\)。'},
+  {ch:7, k:'二阶常系数', type:'choice', q:'$$y\'\'-3y\'+2y=0\ \text{的通解为}$$', o:['\(C_1e^{x}+C_2e^{2x}\)','\((C_1+C_2x)e^{x}\)','\(C_1e^{-x}+C_2e^{-2x}\)','\(C_1\cos x+C_2\sin x\)'], a:0, ana:'特征方程 \(r^2-3r+2=0\)，\(r=1,2\)。'},
+  {ch:7, k:'特解形式', type:'choice', q:'$$y\'\'+y=\sin x\ \text{的特解应设为}$$', o:['\(A\sin x\)','\(x(A\cos x+B\sin x)\)','\(A\cos x+B\sin x\)','\(Ax\sin x\)'], a:1, ana:'\(\pm i\) 是特征根，特解要乘 \(x\)。'},
+  {ch:7, k:'方程的阶', type:'choice', q:'$$(y\'\')^2+y\'-y=x\ \text{的阶是}$$', o:['1','2','3','4'], a:1, ana:'阶 = 最高阶导数的阶数，即 \(y\'\'\) → 2 阶。'},
+  {ch:7, k:'初值问题', type:'fill', q:'$$y\'=y,\ y(0)=2$$，则 \(y(1)\) 等于（保留 4 位小数）', a:5.4366, tol:0.005, ana:'\(y=2e^x\)，\(y(1)=2e\approx5.4366\)。'},
+
+];
+
+const CHAPTERS = [
+  {id:1,name:'函数与极限',desc:'极限计算 · 连续 · 间断点'},
+  {id:2,name:'导数与微分',desc:'求导法则 · 隐函数 · 微分'},
+  {id:3,name:'中值定理与导数应用',desc:'极值 · 凹凸 · 洛必达 · 泰勒'},
+  {id:4,name:'不定积分',desc:'基本公式 · 换元 · 分部积分'},
+  {id:5,name:'定积分',desc:'牛莱公式 · 变限积分 · 面积'},
+  {id:6,name:'多元函数微积分',desc:'偏导 · 全微分 · 二重积分'},
+  {id:7,name:'微分方程',desc:'可分离 · 一阶线性 · 二阶常系数'},
+];
+const LEVEL_NAMES = ['基础概念','核心计算','易错辨析','综合训练','限时冲刺'];
+const Q_PER_LEVEL = 6;
+const PASS_RATE = 0.7;
+const WRONG_RESCUE = 3;      // 连错 2 次后植入的关卡数
+const INTERVALS = [10/1440, 1, 3, 7, 15]; // 艾宾浩斯间隔（天）：10分钟 → 1 → 3 → 7 → 15
+const LV_TITLES = ['高数萌新','极限学徒','求导达人','积分能手','微积分战士','高数突围者','考研预备役','数学大佬'];
+
+/* ---------- 2. 存档 ---------- */
+const KEY = 'mathquest_save_v1';
+const DAY = 864e5;
+const blank = () => ({exp:0, coin:0, hpMax:3, cleared:{}, records:{}, wrong:[], rescue:{}, daily:{}, sound:true, font:16, created:Date.now()});
+let S = load();
+
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.records) return Object.assign(blank(), d); }catch(e){}
+  return blank();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function rec(id){ if(!S.records[id]) S.records[id] = {right:0, wrong:0, streak:0, reps:0, last:0, next:0, mastered:false}; return S.records[id]; }
+function qid(q){ return q.ch + '-' + BANK.indexOf(q); }
+function Q(id){ return BANK[+id.split('-')[1]]; }
+function levelKey(c,l){ return c+'-'+l; }
+function expOf(c,l){ return 20 + c*5 + l*5; }
+
+/* ---------- 3. 艾宾浩斯调度 ---------- */
+function dueList(){
+  const now = Date.now();
+  return Object.keys(S.records).filter(id=>{
+    const r = S.records[id];
+    return !r.mastered && r.reps > 0 && r.next && r.next <= now;
+  });
+}
+function schedule(r, right){
+  if(right){
+    r.right++; r.streak++; r.reps++;
+    if(r.streak >= 2 && r.wrong > 0 && r.wrong % 2 === 0){ /* 保持复习节奏 */ }
+    if(r.reps >= INTERVALS.length){ r.mastered = true; r.next = 0; }
+    else r.next = Date.now() + INTERVALS[r.reps-1]*DAY;
+    if(r.streak >= 2){ const i = S.rescue[r.id]; /* 已强化过 */ }
+  }else{
+    r.wrong++; r.streak = 0;
+    if(r.wrong >= 2 && !r.mastered){ S.rescue[r.id] = WRONG_RESCUE; if(!S.wrong.includes(r.id)) S.wrong.push(r.id); }
+    r.next = Date.now() + 10*60000; // 10 分钟后重来一次
+  }
+  r.last = Date.now();
+}
+function pickReview(n, exclude){
+  let ids = dueList().filter(id=>!exclude.includes(id));
+  const pool = ids.slice();
+  const out = [];
+  while(out.length < n && pool.length){
+    out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  }
+  return out;
+}
+function buildLevel(ch, isBoss){
+  const mine = BANK.map((q,i)=>({q,i})).filter(x=>x.q.ch===ch);
+  const learned = mine.filter(x=>S.records[ch+'-'+x.i] && S.records[ch+'-'+x.i].reps>0).map(x=>ch+'-'+x.i);
+  const freshPool = mine.filter(x=>!S.records[ch+'-'+x.i] || S.records[ch+'-'+x.i].reps===0);
+  // 错题急救包：本章连错 2 次的题必现
+  const rescue = Object.keys(S.rescue).filter(id=>Q(id).ch===ch && S.rescue[id]>0 && !S.records[id].mastered);
+  const nRescue = Math.min(rescue.length, 2);
+  const chosen = [], used = [];
+  rescue.sort(()=>Math.random()-.5).slice(0,nRescue).forEach(id=>{ chosen.push({id, rescue:true}); used.push(id); });
+  const revRatio = isBoss ? 0.5 : 0.3;
+  let nRev = Math.max(0, Math.round(Q_PER_LEVEL*revRatio) - chosen.length);
+  if(isBoss){
+    const other = dueList().filter(id=>Q(id).ch!==ch && !used.includes(id));
+    const take = other.sort(()=>Math.random()-.5).slice(0, nRev);
+    take.forEach(id=>{chosen.push({id}); used.push(id);});
+    nRev -= take.length;
+  }
+  if(nRev>0){
+    const take = learned.filter(id=>!used.includes(id)).sort(()=>Math.random()-.5).slice(0,nRev);
+    take.forEach(id=>{chosen.push({id}); used.push(id);});
+  }
+  // 新题补足
+  const fresh = freshPool.filter(x=>!used.includes(ch+'-'+x.i)).sort(()=>Math.random()-.5);
+  while(chosen.length < Q_PER_LEVEL && fresh.length){
+    const x = fresh.pop(); chosen.push({id:ch+'-'+x.i}); used.push(ch+'-'+x.i);
+  }
+  while(chosen.length < Q_PER_LEVEL){ // 题库不足时允许重复旧题
+    const x = mine[Math.floor(Math.random()*mine.length)]; chosen.push({id:ch+'-'+x.i});
+  }
+  return chosen.sort(()=>Math.random()-.5).slice(0,Q_PER_LEVEL);
+}
+
+/* ---------- 4. 路由 ---------- */
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(id==='p-home') renderHome();
+  if(id==='p-map') renderMap();
+  if(id==='p-units') renderUnits();
+  if(id==='p-me') renderMe();
+}
+function toast(t){
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('on'), 1600);
+}
+function modal(html){ document.getElementById('modal').innerHTML = html; document.getElementById('mask').classList.add('on'); }
+function closeModal(){ document.getElementById('mask').classList.remove('on'); }
+document.getElementById('mask').addEventListener('click', e=>{ if(e.target.id==='mask') closeModal(); });
+
+/* ---------- 5. 首页 ---------- */
+function levelInfo(){
+  const total = Object.values(S.cleared).reduce((a,b)=>a+b,0);
+  const lv = Math.min(LV_TITLES.length-1, Math.floor(total/3));
+  return {lv, title:'Lv.'+(lv+1)+' '+LV_TITLES[lv], total};
+}
+function renderHome(){
+  const li = levelInfo();
+  document.getElementById('heroLv').textContent = li.title;
+  const ids = Object.keys(S.records);
+  const mastered = ids.filter(id=>S.records[id].mastered).length;
+  const right = ids.reduce((a,id)=>a+S.records[id].right,0);
+  const all = ids.reduce((a,id)=>a+S.records[id].right+S.records[id].wrong,0);
+  document.getElementById('s-master').textContent = mastered;
+  document.getElementById('s-rate').textContent = all? Math.round(right/all*100)+'%':'—';
+  document.getElementById('s-done').textContent = all;
+  document.getElementById('s-bar').style.width = (mastered/BANK.length*100)+'%';
+  document.getElementById('s-progress').textContent = `题库进度 ${mastered} / ${BANK.length} 题已掌握`;
+  document.getElementById('due-n').textContent = dueList().length + ' 题';
+  document.getElementById('rescue-n').textContent = Object.keys(S.rescue).filter(id=>S.rescue[id]>0).length + ' 题';
+}
+
+/* ---------- 5.5 关卡中心（游戏首页） ---------- */
+const TOTAL_CH = () => CHAPTERS.length;
+const TOTAL_LV = () => TOTAL_CH()*6;
+function levelPass(ch,lv){ return S.cleared[levelKey(ch,lv)] || 0; }
+function isBossLv(lv){ return lv===6; }
+function lvUnlocked(ch,lv){
+  if(lv===1) return ch===1 || levelPass(ch-1,6)>0;
+  return levelPass(ch,lv-1)>0;
+}
+function allLevels(){
+  const out = [];
+  CHAPTERS.forEach(c=>{ for(let l=1;l<=6;l++){
+    const ids = levelIds(c.id, l);
+    const st = lvState(c.id, l, ids);
+    out.push({ch:c.id, lv:l, cn:c.name, name:isBossLv(l)?'Boss 复盘关':LEVEL_NAMES[l-1], pass:levelPass(c.id,l), doneCnt:st.doneCnt, unlocked:lvUnlocked(c.id,l), boss:isBossLv(l), total:ids.length});
+  }});
+  return out;
+}
+function levelIds(ch,lv){
+  if(lv===6){ // Boss 关题目 = 本章全部题
+    return BANK.map((q,i)=>q.ch===ch?ch+'-'+i:null).filter(Boolean);
+  }
+  const mine = BANK.map((q,i)=>({q,i})).filter(x=>x.q.ch===ch);
+  const per = Math.ceil(mine.length/5);
+  return mine.slice((lv-1)*per, lv*per === mine.length || lv===5 ? mine.length : lv*per).map(x=>ch+'-'+x.i);
+}
+function studiedIds(ch,lv){ // 已做过（有作答记录）的题
+  return levelIds(ch,lv).filter(id=>S.records[id] && S.records[id].reps>0);
+}
+/* 关卡进度状态：通关（最佳正确率） / 进行中（已练 x/n） / 未开始 / 未解锁 */
+function lvState(ch, lv, ids){
+  const pass = levelPass(ch, lv);
+  const doneCnt = (ids || levelIds(ch,lv)).filter(id=>S.records[id] && S.records[id].reps>0).length;
+  return {pass, doneCnt, started: doneCnt>0 || pass>0};
+}
+function lvBadge(l){
+  if(!l.unlocked) return `<small>🔒 未解锁</small>`;
+  if(l.pass) return `<small>✓ 已通关 · 最佳 ${Math.round(l.pass*100)}%</small>`;
+  if(l.doneCnt) return `<small>进行中 ${l.doneCnt}/${l.total}</small>`;
+  return `<small>待挑战</small>`;
+}
+let mapMode = 'ch';
+function mapTab(m){
+  mapMode = m;
+  document.getElementById('seg-ch').classList.toggle('on', m==='ch');
+  document.getElementById('seg-all').classList.toggle('on', m==='all');
+  renderMap();
+}
+function nextLevel(){
+  const all = allLevels();
+  return all.find(l=>!l.pass && l.unlocked) || all.find(l=>l.unlocked) || all[all.length-1];
+}
+function renderMap(){
+  const L = allLevels();
+  const passed = L.filter(l=>l.pass).length;
+  const started = L.filter(l=>l.started).length;
+  const chDone = CHAPTERS.filter(c=>levelPass(c.id,6)>0).length;
+  const ids = Object.keys(S.records);
+  const mastered = ids.filter(id=>S.records[id].mastered).length;
+  const days = Object.keys(S.daily).filter(d=>S.daily[d].done>0).length;
+  document.getElementById('mapCleared').innerHTML = passed+' <small>/ '+L.length+' 关已通关</small>';
+  const nx = nextLevel();
+  document.getElementById('mapNext').textContent = nx.pass
+    ? '42 关已全部通关，可以挑任意关卡重新学习 / 练习 / 测试'
+    : `下一关：第${nx.ch}章 · ${nx.name}（${nx.boss?'Boss 复盘关':'本关 '+nx.total+' 个考点'}）`;
+  document.getElementById('m-ch').textContent = chDone+'/'+TOTAL_CH();
+  document.getElementById('m-lv').textContent = passed+'/'+L.length;
+  document.getElementById('m-q').textContent = mastered+'/'+BANK.length;
+  document.getElementById('m-days').textContent = days;
+  const tt=document.getElementById('tipTotal'), tp=document.getElementById('tipPass'), td=document.getElementById('tipDoing');
+  if(tt){ tt.textContent=L.length; tp.textContent=passed; td.textContent=started-passed; }
+
+  const b = document.getElementById('nextBtn');
+  if(nx.pass){
+    b.innerHTML = `<div><div class="k">ALL CLEAR</div><b>全部通关 · 继续巩固</b></div><div class="go">挑一关 ›</div>`;
+    b.onclick = ()=> toast('往下选任意已通关关卡，可练习或测试');
+  }else{
+    const np = levelPass(nx.ch, nx.lv), nst = lvState(nx.ch, nx.lv, levelIds(nx.ch,nx.lv));
+    b.innerHTML = `<div><div class="k">NEXT · 第${nx.ch}章${np?' · 已通关可重测':(nst.started?' · 进行中 '+nst.doneCnt+'/'+nst.total:'')}</div><b>${nx.name}</b></div><div class="go">${np?'重新测试 ›':'进入闯关 ›'}</div>`;
+    b.onclick = ()=>{ if(!nx.unlocked){ toast('请先通关前一关'); return; } openLevel(nx.ch, nx.lv); };
+  }
+
+  const box = document.getElementById('mapBox'); box.innerHTML = '';
+  if(mapMode==='ch'){
+    CHAPTERS.forEach(c=>{
+      const st = chapterState(c.id);
+      const cids = BANK.filter(q=>q.ch===c.id).map(q=>qid(q));
+      const m = cids.filter(id=>S.records[id] && S.records[id].mastered).length;
+      const cp = [1,2,3,4,5,6].filter(l=>levelPass(c.id,l)>0).length;
+      const card = document.createElement('div');
+      card.className = 'card' + (levelPass(c.id,6)>0?'':' ');
+      card.innerHTML = `
+        <div class="between">
+          <div class="row" style="gap:9px"><div class="unit ${levelPass(c.id,6)>0?'done':(st.unlocked?'cur':'')}" style="width:34px;height:34px;border-radius:11px">${levelPass(c.id,6)>0?'✓':c.id}</div>
+          <div><b>${c.name}</b>${st.unlocked?'':'<span class="chip">🔒 未解锁</span>'}${levelPass(c.id,6)>0?'<span class="chip g">已通关</span>':''}</div></div>
+          <span class="muted">${m}/${cids.length} 题</span>
+        </div>
+        <div class="muted" style="margin:6px 0 8px">${c.desc} · 关卡进度 ${cp}/6${cp<6?' · 掌握 '+m+'/'+cids.length+' 题':''}</div>
+        <div class="bar"><i style="width:${cp/6*100}%"></i></div>
+        <div class="lvrow" style="margin-top:11px"></div>`;
+      const row = card.querySelector('.lvrow');
+      const ids = [];
+      for(let l=1;l<=6;l++){
+        const pass = levelPass(c.id,l), un = lvUnlocked(c.id,l);
+        ids.push(levelIds(c.id,l));
+        const btn = document.createElement('button');
+        btn.className = 'lvbtn'+(pass?' pass':'')+(un?'':' lock');
+        const st = lvState(c.id, l, ids[l-1]);
+        btn.className = 'lvbtn'+(pass?' pass':'')+(un?'':' lock')+(!pass&&st.doneCnt&&l!==6?' doing':'')+(l===6?' boss':'');
+        btn.innerHTML = `<b>${l===6?'👑':(un?l:'🔒')}</b><span>${l===6?'Boss':LEVEL_NAMES[l-1]}</span>${lvBadge({unlocked:un, pass, doneCnt:st.doneCnt, total:ids[l-1].length})}`;
+        btn.onclick = ()=>{ if(!un){ toast(l===6?'先通关本章 5 个普通关卡':'请先通关前一关'); return; } openLevel(c.id,l); };
+        row.appendChild(btn);
+      }
+      box.appendChild(card);
+    });
+  }else{
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = '<b>全部关卡一览</b><div class="muted" style="margin-bottom:10px">灰色为未解锁，绿色为已通关（可重新学习 / 练习 / 测试）</div>';
+    let curCh = 0;
+    L.forEach(l=>{
+      if(l.ch!==curCh){ curCh=l.ch; const t=document.createElement('div'); t.className='muted'; t.style.margin='10px 0 6px'; t.textContent='第'+curCh+'章 · '+l.cn; card.appendChild(t); }
+      const b = document.createElement('button');
+      b.className='lvbtn'+(l.pass?' pass':'')+(l.unlocked?'':' lock')+(!l.pass&&l.doneCnt?' doing':'')+(l.boss?' boss':'');
+      b.style.cssText='width:31%; margin:0 2% 8px 0; display:inline-block; vertical-align:top';
+      b.innerHTML = `<b>${l.boss?'👑':l.lv}</b><span>${l.boss?'Boss':l.name}</span>${lvBadge(l)}`;
+      b.onclick = ()=>{ if(!l.unlocked){ toast('请先通关前一关'); return; } openLevel(l.ch,l.lv); };
+      card.appendChild(b);
+    });
+    box.appendChild(card);
+  }
+}
+
+/* 关卡详情面板：重新学习 / 练习 / 测试 */
+function openLevel(ch,lv){
+  const c = CHAPTERS.find(x=>x.id===ch);
+  const pass = levelPass(ch,lv), un = lvUnlocked(ch,lv);
+  const ids = levelIds(ch,lv), studied = studiedIds(ch,lv);
+  const m = document.getElementById('modal');
+  m.innerHTML = `
+    <div class="between"><b style="font-size:17px">第${ch}章 · ${lv===6?'Boss 复盘关':'第 '+lv+' 关 '+LEVEL_NAMES[lv-1]}</b><button class="btn sm ghost" onclick="closeModal()">关闭</button></div>
+    <div class="muted" style="margin:4px 0 10px">${c.desc}</div>
+    <div class="chain">${ids.map((id,i)=>`<span class="dot ${S.records[id]&&S.records[id].mastered?'p':(S.records[id]&&S.records[id].reps>0?'c':'')}" onclick="peekQuestion('${id}')">${S.records[id]&&S.records[id].mastered?'✓':(i+1)}</span>${i<ids.length-1?'<span class="arw">›</span>':''}`).join('')}</div>
+    <div class="muted" style="margin:8px 0 12px">圆圈 = 本关考点，点任意圆圈可看该题解析；✓ 已掌握，蓝底 = 做过</div>
+    <div class="stat3" style="margin:0 0 12px; background:#f7f8fc; border-radius:12px">
+      <div><b>${pass?Math.round(pass*100)+'%':'—'}</b><span class="muted">最佳正确率</span></div>
+      <div><b>${studied.length}/${ids.length}</b><span class="muted">已练习考点</span></div>
+      <div><b>${pass?'已通关':(un?'待挑战':'🔒')}</b><span class="muted">关卡状态</span></div>
+    </div>
+    <button class="btn" onclick="startMode('${ch}',${lv},'study')">📖 ${pass?'重新学习':'学习'} · ${ids.length} 个考点逐题看解析</button>
+    <div style="height:8px"></div>
+    <button class="btn sec" onclick="startMode('${ch}',${lv},'practice')">✍️ 练习 · 不计分不扣 HP${studied.length?`（可只练做过的 ${studied.length} 题）`:''}</button>
+    <div style="height:8px"></div>
+    <button class="btn ${pass?'ghost':''}" onclick="startMode('${ch}',${lv},'test')">🎯 ${pass?'测试 · 重新挑战通关':'开始闯关 · 计入通关成绩'}</button>
+    ${studied.length && studied.length<ids.length ? `<div style="height:8px"></div><button class="btn ghost sm" style="width:100%" onclick="toggleOnlyStudied(${ch},${lv})">${onlyStudied?'当前练习范围：仅已练过的 '+studied.length+' 题（点击切换为全部 '+ids.length+' 题）':'当前练习范围：本关全部 '+ids.length+' 题（点击切换为仅已练过的题）'}</button>`:''}
+    <div class="hint" style="margin-top:12px">学习模式只讲不考；练习模式错题只进错题本、不影响复习排期；测试模式按 70% 通关线判定并发放 EXP。</div>`;
+  document.getElementById('mask').classList.add('on');
+}
+let onlyStudied = true;
+function toggleOnlyStudied(ch, lv){   /* 注意：HTML 里传的是 (ch, lv)，保持此顺序 */
+  onlyStudied = !onlyStudied;
+  openLevel(+ch, +lv);
+  toast(onlyStudied ? '练习范围：仅已练过的题' : '练习范围：本关全部题');
+}
+function peekQuestion(id){
+  const q = Q(id), r = S.records[id] || {right:0,wrong:0,reps:0,mastered:false};
+  const c = CHAPTERS.find(x=>x.id===q.ch);
+  // 找到该题归属的关卡（Boss 关覆盖本章全部题，优先落在普通关）
+  let lv = 0;
+  for(let l=1;l<=5;l++){ if(levelIds(q.ch,l).includes(id)){ lv=l; break; } }
+  if(!lv) lv = 6;
+  const box = document.createElement('div');
+  box.innerHTML = `<div class="q">${q.q}</div>
+    <div class="muted" style="margin:6px 0">${q.type==='choice'?'正确答案 <b>'+('ABCD'[q.a])+'：'+(q.o?q.o[q.a]:'')+'</b>':'参考答案见解析'} · 对 ${r.right} 次 / 错 ${r.wrong} 次</div>
+    <details class="ana" open style="box-shadow:none;border:1px solid var(--line)"><summary>解析</summary><div class="body">${q.ana}</div></details>`;
+  renderMath(box);
+  modal(`<div class="between"><b>考点速览</b><button class="btn sm ghost" onclick="closeModal()">关闭</button></div>
+    <div style="margin:10px 0 12px">${box.innerHTML}</div>
+    <button class="btn" onclick="closeModal(); openLevel(${q.ch},${lv})">📖 查看所属关卡（第${q.ch}章 第${lv}关）</button>`);
+}
+/* 列表页兼容入口：进入某关（已通关则打开学习/练习/测试面板） */
+function openLevelPage(ch, lv, boss){
+  const b = boss!==undefined ? boss : lv===6;
+  if(levelPass(ch,lv) && b!==undefined){ openLevel(ch,lv); return; }
+  lastCtx = {ch, lv, boss:b}; startGame(ch, lv, b);
+}
+function startMode(ch,lv,mode){
+  ch = +ch; lv = +lv;                    /* 防止 onclick 传入字符串导致取值异常 */
+  const c = CHAPTERS.find(x=>x.id===ch) || CHAPTERS[0];
+  let ids = levelIds(ch,lv);
+  if(mode==='test'){ closeModal(); startGame(ch,lv,lv===6); return; }
+  if(mode==='practice' && onlyStudied){
+    const st = ids.filter(id=>S.records[id] && S.records[id].reps>0);
+    if(st.length) ids = st;
+  }
+  if(mode==='study'){
+    G = {ch, lv, isBoss:lv===6, items:ids.map(id=>({id})), i:0, hp:99, right:0, answered:false, title:c.name+' · '+(lv===6?'Boss 复盘关':'第 '+lv+' 关 '+LEVEL_NAMES[lv-1]), review:true, mode:'study'};
+    document.getElementById('qTitle').textContent = '📖 学习模式 · 只看解析不计分';
+    renderStudy(); go('p-quiz'); return;
+  }
+  if(mode==='practice'){
+    G = {ch, lv, isBoss:lv===6, items:ids.map(id=>({id})).sort(()=>Math.random()-.5), i:0, hp:99, right:0, answered:false, title:c.name+' · 练习', review:true, mode:'practice'};
+    document.getElementById('qTitle').textContent = '✍️ 练习模式 · 不计分不扣 HP';
+    renderQuestion(); go('p-quiz'); return;
+  }
+  closeModal(); startGame(ch, lv, lv===6);
+}
+
+/* ---------- 6. 章节 / 关卡 ---------- */
+function chapterState(c){
+  const cleared = S.cleared[levelKey(c,6)] || 0;
+  const passed = [1,2,3,4,5,6].filter(l=>S.cleared[levelKey(c,l)]>0).length;
+  const unlocked = c===1 || (S.cleared[levelKey(c-1,6)]>0);
+  return {cleared, passed, unlocked, done: cleared>0};
+}
+function renderUnits(){
+  const box = document.getElementById('unitList'); box.innerHTML = '';
+  CHAPTERS.forEach(c=>{
+    const st = chapterState(c.id);
+    const total = BANK.filter(q=>q.ch===c.id).length;
+    const learned = Object.keys(S.records).filter(id=>Q(id).ch===c.id && S.records[id].mastered).length;
+    const el = document.createElement('div');
+    el.className = 'card unit' + (st.done?' done':'') + (st.unlocked && !st.done?' cur':'') + (st.unlocked?'':' lock');
+    el.innerHTML = `
+      <div class="no">${st.done?'✓':c.id}</div>
+      <div style="flex:1;min-width:0">
+        <div class="between"><b>${c.name}</b><span class="muted">${learned}/${total}</span></div>
+        <div class="muted">${c.desc}</div>
+        <div class="bar" style="margin-top:7px"><i style="width:${learned/total*100}%"></i></div>
+      </div>
+      <div style="color:var(--gray)">${st.unlocked?'›':'🔒'}</div>`;
+    el.onclick = ()=>{
+      if(!st.unlocked){ toast('先通关上一章节的 Boss 关'); return; }
+      curChapter = c.id; renderLevels(); go('p-levels');
+    };
+    box.appendChild(el);
+  });
+}
+let curChapter = 1;
+function renderLevels(){
+  const c = CHAPTERS.find(x=>x.id===curChapter);
+  document.getElementById('lvTitle').textContent = c.name;
+  const st = chapterState(c.id);
+  const ids = BANK.filter(q=>q.ch===c.id).map(q=>qid(q));
+  const mastered = ids.filter(id=>S.records[id] && S.records[id].mastered).length;
+  document.getElementById('lvPct').textContent = Math.round(mastered/ids.length*100)+'%';
+  document.getElementById('lvBar').style.width = (mastered/ids.length*100)+'%';
+  const g = document.getElementById('lvGrid'); g.innerHTML = '';
+  for(let l=1;l<=5;l++){
+    const k = levelKey(c.id,l);
+    const pass = S.cleared[k] || 0;
+    const unlocked = l===1 || (S.cleared[levelKey(c.id,l-1)]>0);
+    const b = document.createElement('button');
+    b.className = 'lvbtn' + (pass?' pass':'') + (unlocked?' cur':'');
+    b.innerHTML = `<b>${unlocked?l:'🔒'}</b><span>${LEVEL_NAMES[l-1]}</span><span>${pass?('最好 '+Math.round(pass*100)+'%'):(unlocked?'待挑战':'未解锁')}</span>`;
+    b.onclick = ()=>{
+      if(!unlocked){ toast('先通过上一关'); return; }
+      if(pass){ openLevel(c.id, l); return; }      // 已通关 → 选学习 / 练习 / 测试
+      startGame(c.id, l, false);
+    };
+    g.appendChild(b);
+  }
+  const bossUnlocked = [1,2,3,4,5].every(l=>S.cleared[levelKey(c.id,l)]>0);
+  const bk = levelKey(c.id,6), bp = S.cleared[bk]||0;
+  const bb = document.createElement('button');
+  bb.className = 'lvbtn boss' + (bossUnlocked?' cur':'');
+  bb.style.flex = '1.4';
+  bb.innerHTML = `<b>${bossUnlocked?'👑':'🔒'}</b><span>Boss 复盘关</span><span>${bp?('最好 '+Math.round(bp*100)+'%'):(bossUnlocked?'50%旧题复盘':'通关 5 关解锁')}</span>`;
+  bb.onclick = ()=>{
+    if(!bossUnlocked){ toast('先通关本章 5 个普通关卡'); return; }
+    openLevel(c.id, 6);   // 未通关 → 面板里「开始闯关」；已通关 → 学习 / 练习 / 测试
+  };
+  g.appendChild(bb);
+  document.getElementById('lvTip').textContent = bossUnlocked
+    ? 'Boss 关：50% 本章综合题 + 50% 过往章节到期复习题'
+    : '每关 6 题，正确率 ≥ 70% 通关，答错扣 1 点 HP；已通关的关卡点开可重新学习 / 练习 / 测试';
+}
+
+/* ---------- 7. 答题流程 ---------- */
+let G = null;
+function startGame(ch, lv, isBoss){
+  mapFrom = true;
+  if(!CHAPTERS.find(x=>x.id===ch)){ console.warn('bad ch', ch, lv); ch = 1; }
+  const items = buildLevel(ch, isBoss);
+  G = {ch, lv, isBoss, items, i:0, hp:3, right:0, answered:false, title:CHAPTERS.find(c=>c.id===ch).name + ' · ' + (isBoss?'Boss 复盘关':'第 '+lv+' 关 '+LEVEL_NAMES[lv-1]), review:false};
+  document.getElementById('qTitle').textContent = G.title;
+  renderQuestion(); go('p-quiz');
+}
+function startReview(){
+  mapFrom = false;
+  const due = dueList();
+  if(!due.length){ toast('当前没有到期复习题，先去闯关吧'); return; }
+  const items = due.sort(()=>Math.random()-.5).slice(0,10).map(id=>({id, review:true}));
+  G = {ch:0, lv:0, isBoss:false, items, i:0, hp:99, right:0, answered:false, title:'每日复盘地牢', review:true};
+  document.getElementById('qTitle').textContent = '每日复盘地牢 · 无 HP 惩罚';
+  renderQuestion(); go('p-quiz');
+}
+function retryWrong(){
+  const ids = S.wrong.filter(id=>S.records[id] && !S.records[id].mastered);
+  if(!ids.length){ toast('错题本是空的，继续保持！'); return; }
+  G = {ch:0, lv:0, items:ids.slice(0,10).map(id=>({id})), i:0, hp:99, right:0, answered:false, title:'错题重刷', review:true};
+  document.getElementById('qTitle').textContent = '错题重刷 · 无 HP 惩罚';
+  renderQuestion(); go('p-quiz');
+}
+function renderQuestion(){
+  if(G.mode==='study'){ renderStudy(); return; }
+  const it = G.items[G.i]; const q = Q(it.id); const r = rec(it.id);
+  G.answered = false;
+  document.getElementById('qSub').textContent = `第 ${G.i+1} 题 / 共 ${G.items.length} 题` + (it.rescue?' · 错题急救':'') + (r.reps>0&&!r.mastered?' · 复习':'');
+  document.getElementById('qProg').style.width = (G.i/G.items.length*100)+'%';
+  const hpEl = document.getElementById('qHp');
+  hpEl.style.display = G.review ? 'none' : '';
+  hpEl.innerHTML = G.review ? '' : '♥'.repeat(G.hp) + '<span class="off">'+'♥'.repeat(Math.max(0,G.hpMax-G.hp))+'</span>';
+  document.getElementById('qScore').textContent = '正确 ' + G.right;
+  document.getElementById('qTag').textContent = '第'+q.ch+'章 · '+q.k;
+  const t = document.getElementById('qText');
+  t.innerHTML = q.q;
+  renderMath(t);
+  const opts = document.getElementById('qOpts'); opts.innerHTML = '';
+  const fill = document.getElementById('qFill'); fill.style.display = 'none';
+  document.getElementById('qAna').style.display = 'none';
+  document.getElementById('qNext').style.display = 'none';
+  document.getElementById('verdict').className = 'verdict';
+  document.getElementById('fillIn').value = '';
+  if(q.type === 'choice'){
+    q.o.forEach((o,i)=>{
+      const b = document.createElement('button');
+      b.className = 'opt'; b.innerHTML = `<span class="k">${'ABCD'[i]}</span><span>${o}</span>`;
+      b.onclick = ()=>choose(i);
+      opts.appendChild(b);
+    });
+    renderMath(opts);
+  }else{
+    fill.style.display = '';
+    const pad = document.getElementById('fillPad'); pad.innerHTML = '';
+    ['^','√','π','e','1/','inf','+','-','×','←'].forEach(s=>{
+      const b = document.createElement('button'); b.textContent = s;
+      b.onclick = ()=>{
+        const inp = document.getElementById('fillIn');
+        if(s==='←') inp.value = inp.value.slice(0,-1);
+        else if(s==='√') inp.value += 'sqrt(';
+        else if(s==='-') inp.value = (inp.value.startsWith('-') ? inp.value.slice(1) : '-' + inp.value);
+        else if(s==='×') return;
+        else inp.value += {'^':'^','π':'pi','1/':'1/','inf':'inf'}[s];
+        inp.focus();
+      };
+      pad.appendChild(b);
+    });
+    setTimeout(()=>document.getElementById('fillIn').focus(),200);
+  }
+}
+let studyTimer = null;
+/* 平滑滚动：避免切题瞬间因页面高度变化导致按钮位置抖动、点击落空 */
+let __scrollSettler = null;
+function smoothScrollTop(){
+  const start = window.scrollY || document.documentElement.scrollTop;
+  if(start <= 0) return;
+  const t0 = performance.now(), dur = 220;
+  cancelAnimationFrame(__scrollSettler);
+  const step = ()=>{
+    const k = Math.min(1, (performance.now()-t0)/dur);
+    window.scrollTo(0, Math.round(start*(1-k)));
+    if(k<1) __scrollSettler = requestAnimationFrame(step); else __scrollSettler = null;
+  };
+  __scrollSettler = requestAnimationFrame(step);
+}
+function renderStudy(){
+  clearInterval(studyTimer); studyTimer = null;
+  const it = G.items[G.i], q = Q(it.id), r = S.records[it.id] || {right:0,wrong:0,reps:0,mastered:false,next:0};
+  G.answered = false;
+  document.getElementById('qSub').textContent = `考点 ${G.i+1} / ${G.items.length}` + (r.reps>0?(r.mastered?' · 已掌握':' · 上次复习：'+nextText(r.next)):' · 新考点');
+  document.getElementById('qProg').style.width = (G.i/G.items.length*100)+'%';
+  document.getElementById('qHp').style.display='none';
+  document.getElementById('qScore').textContent = '学习模式';
+  document.getElementById('qTag').textContent = '第'+q.ch+'章 · '+q.k;
+  const t = document.getElementById('qText'); t.innerHTML = q.q; renderMath(t);
+  const opts = document.getElementById('qOpts'); opts.innerHTML='';
+  document.getElementById('qFill').style.display='none';
+  if(q.type==='choice'){
+    q.o.forEach((o,i)=>{
+      const b=document.createElement('button'); b.className='opt'+(i===q.a?' right':'');
+      b.innerHTML=`<span class="k">${'ABCD'[i]}</span><span>${o}</span>`;
+      b.onclick=()=>toast(i===q.a?'这就是正确选项，下面看解析':'正确选项已高亮，读一下解析再走');
+      opts.appendChild(b);
+    });
+    renderMath(opts);
+  }else{
+    const inp=document.createElement('div'); inp.className='numbox';
+    inp.innerHTML=`<input disabled placeholder="参考答案：${(typeof q.a==='number'?q.a:'见解析')}">`;
+    opts.appendChild(inp);
+  }
+  const v=document.getElementById('verdict');
+  v.className='verdict ok'; v.textContent='📖 先自己想 20 秒，再展开解析对答案';
+  const ana=document.getElementById('qAna');
+  let left = 20;
+  v.textContent = `📖 先自己想 ${left} 秒，再展开解析对答案`;
+  studyTimer = setInterval(()=>{
+    left--;
+    if(left>0){ v.textContent = `📖 先自己想 ${left} 秒，再展开解析对答案`; return; }
+    clearInterval(studyTimer); studyTimer = null;
+    ana.open = true;
+    v.textContent = '时间到，对照解析看思路';
+  },1000);
+  document.getElementById('qAnaBody').innerHTML = q.ana + `<br><span class="muted">累计答对 ${r.right} 次 / 答错 ${r.wrong} 次${r.mastered?' · 已标记为【已掌握】':''}</span>`;
+  renderMath(document.getElementById('qAnaBody'));
+  ana.style.display=''; ana.open = true;
+  const nb=document.getElementById('qNext'); nb.style.display='';
+  nb.textContent = (G.i>=G.items.length-1)?'学完了，去练习 ›':'下一个考点 ›';
+  nb.onclick = studyNext;
+  nb.style.display='';
+}
+function studyNext(){
+  clearInterval(studyTimer); studyTimer = null;
+  if(!G) return;
+  if(G.mode==='study') smoothScrollTop();
+  if(G.i>=G.items.length-1){
+    const ch=G.ch, lv=G.lv, n=G.items.length;
+    modal(`<div class="stars">📖</div><h3>本关考点过完了</h3><p>刚看完 ${n} 个考点解析，趁热打铁做一遍？</p>
+      <button class="btn" id="s-pr">✍️ 进入练习模式</button>
+      <div style="height:8px"></div><button class="btn sec" id="s-te">🎯 直接测试（计入通关成绩）</button>
+      <div style="height:8px"></div><button class="btn ghost" id="s-bk">返回关卡中心</button>`);
+    document.getElementById('s-pr').onclick=()=>{ closeModal(); startMode(ch,lv,'practice'); };
+    document.getElementById('s-te').onclick=()=>{ closeModal(); startMode(ch,lv,'test'); };
+    document.getElementById('s-bk').onclick=()=>{ closeModal(); backToMap(); };
+    return;
+  }
+  G.i++; renderStudy();
+}
+function choose(i){
+  if(G.answered) return;
+  G.answered = true;
+  const q = Q(G.items[G.i].id);
+  const btns = document.querySelectorAll('#qOpts .opt');
+  btns.forEach((b,idx)=>{ b.onclick=null; });
+  const right = i === q.a;
+  btns[q.a].classList.add('right');
+  if(!right) btns[i].classList.add('wrong');
+  finishAnswer(right);
+}
+function submitFill(){
+  if(G.answered) return;
+  const q = Q(G.items[G.i].id);
+  const raw = document.getElementById('fillIn').value.trim();
+  if(!raw){ toast('请先输入答案'); return; }
+  const right = Math.abs(parseAns(raw) - ansVal(q)) < (q.tol || 0.01);
+  G.answered = true;
+  finishAnswer(right);
+}
+function ansVal(q){ return typeof q.a === 'number' ? q.a : NaN; }
+function parseAns(s){
+  s = s.replace(/\s/g,'').replace(/×/g,'*').replace(/sqrt\(/g,'Math.sqrt(').replace(/pi/g,'Math.PI').replace(/\^/g,'**').replace(/inf/g,'Infinity');
+  s = s.replace(/(\d+\.?\d*)e\^([-\d.]+)/g,'$1*Math.exp($2)').replace(/^e\^([-\d.]+)$/,'Math.exp($1)').replace(/^e$/,'Math.E');
+  try{ const v = Function('"use strict";return ('+s+')')(); return typeof v==='number' ? v : NaN; }catch(e){ return NaN; }
+}
+function finishAnswer(right){
+  const it = G.items[G.i], q = Q(it.id), r = rec(it.id);
+  if(right){ G.right++; } else if(!G.review){ G.hp--; }
+  schedule(r, right);
+  if(right && S.rescue[it.id]){ S.rescue[it.id]--; if(S.rescue[it.id]<=0) delete S.rescue[it.id]; }
+  if(!right){ if(!S.wrong.includes(it.id)) S.wrong.push(it.id); }
+  else if(r.streak >= 2 && r.mastered){ S.wrong = S.wrong.filter(x=>x!==it.id); }
+  save();
+  const v = document.getElementById('verdict');
+  v.className = 'verdict ' + (right?'ok':'bad');
+  v.innerHTML = right ? '✓ 回答正确' + (r.mastered?' · 连续答对，已标记为【已掌握】':' · 下次复习：'+nextText(r.next))
+                      : '✗ 答错了' + (G.review?'':'，剩余 HP '+G.hp) + (r.wrong>=2?' · 已进入错题急救包，接下来 3 关会再见它':'');
+  const ana = document.getElementById('qAna');
+  document.getElementById('qAnaBody').innerHTML = (right?'':'你的答案错了，') + '解析：' + q.ana + '<br><span class="muted">累计答对 '+r.right+' 次 / 答错 '+r.wrong+' 次</span>';
+  renderMath(document.getElementById('qAnaBody'));
+  ana.style.display = '';
+  ana.open = !right;
+  document.getElementById('qScore').textContent = '正确 ' + G.right;
+  const hpEl = document.getElementById('qHp');
+  if(!G.review) hpEl.innerHTML = '♥'.repeat(Math.max(0,G.hp)) + '<span class="off">'+'♥'.repeat(Math.max(0,G.hpMax-G.hp))+'</span>';
+  const nb = document.getElementById('qNext');
+  nb.textContent = (G.i === G.items.length-1) ? '查看本关结果 ›' : '下一题 ›';
+  nb.style.display = '';
+  if(!right && !G.review && G.hp<=0){ nb.textContent = '查看结果 ›'; }
+}
+function nextText(ts){
+  if(!ts) return '—';
+  const d = (ts-Date.now())/DAY;
+  if(d < 1/24) return Math.max(1,Math.round(d*24*60))+' 分钟后';
+  if(d < 1.2) return '1 天后';
+  return Math.round(d)+' 天后';
+}
+function nextQuestion(){
+  if(!G || settling) return;
+  if(G.mode==='study'){ studyNext(); return; }
+  if(G.hp<=0 && !G.review){ settling = true; failLevel(); return; }
+  if(G.i >= G.items.length-1){ settling = true; finishLevel(); return; }
+  G.i++;
+  renderQuestion();
+}
+function quitQuiz(){
+  clearInterval(studyTimer); studyTimer = null;
+  const wasStudy = G && G.mode==='study';
+  const ctx = wasStudy ? {ch:G.ch, lv:G.lv, boss:G.isBoss} : null;
+  G = null; settling = false;
+  if(wasStudy){ openLevel(ctx.ch, ctx.lv); return; }
+  backToLevels();
+}
+function backToMap(){ lastCtx = null; renderMap(); go('p-map'); }
+
+/* ---------- 8. 结算 ---------- */
+let settling = false;
+function finishLevel(){
+  const g = G;
+  const rate = g.right / g.items.length;
+  const pass = rate >= PASS_RATE;
+  settling = false; G = null;
+  if(g.review){
+    // 复盘 / 错题重刷：只打卡，不加经验
+    const t = new Date().toDateString(), sig = g.items.map(x=>x.id).join(',');
+    if(!S.daily[t]) S.daily[t] = {done:0, right:0, rounds:[]};
+    if(!S.daily[t].rounds.includes(sig)){
+      S.daily[t].rounds.push(sig);
+      S.daily[t].done += g.items.length; S.daily[t].right += g.right;
+    }
+    save();
+    modal(`<div class="stars">${rate>=.9?'★★★':rate>=.7?'★★☆':'★☆☆'}</div>
+      <h3>复盘完成</h3><p>本轮 ${g.items.length} 题，答对 ${g.right} 题（${Math.round(rate*100)}%）</p>
+      <p>到期题目已重新排期，明天再来巩固</p>
+      <button class="btn" id="m-home">回到首页</button>`);
+    document.getElementById('m-home').onclick = ()=>{ closeModal(); go('p-home'); };
+    return;
+  }
+  if(pass){
+    const k = levelKey(g.ch, g.lv);
+    const better = !S.cleared[k] || rate > S.cleared[k];
+    if(better) S.cleared[k] = rate;
+    const gain = expOf(g.ch, g.lv) + (g.isBoss?30:0);
+    const coin = 10 + g.right*2 + (g.isBoss?15:0);
+    S.exp += gain; S.coin += coin;
+    Object.keys(S.rescue).forEach(id=>{ if(Q(id).ch===g.ch){ S.rescue[id]--; if(S.rescue[id]<=0) delete S.rescue[id]; } });
+    save();
+    const li = levelInfo();
+    modal(`<div class="stars">${rate>=.9?'★★★':rate>=.8?'★★☆':'★☆☆'}</div>
+      <h3>关卡通关！</h3>
+      <p>正确率 ${Math.round(rate*100)}%（通关线 70%）</p>
+      <p>获得 <b>${gain} EXP</b> · <b>${coin} Coin</b>${better?'':'（非最佳成绩）'}</p>
+      <p class="muted">当前 ${li.title}</p>
+      <button class="btn" id="m-next">${(()=>{const n=nextLevel(); return (n && !n.pass)?('下一关：第'+n.ch+'章 '+n.name+' ›'):'返回关卡中心';})()}</button>
+      <div style="height:8px"></div><button class="btn ghost" id="m-map">关卡中心 / 重新学习本关</button>`);
+    document.getElementById('m-next').onclick = ()=>{ closeModal(); const n=nextLevel(); if(n && !n.pass && n.unlocked){ openLevel(n.ch,n.lv); } else { backToMap(); } };
+    document.getElementById('m-map').onclick = ()=>{ closeModal(); openLevel(g.ch,g.lv); };
+  }else{
+    save();
+    modal(`<div class="stars">💥</div><h3>闯关失败</h3>
+      <p>正确率 ${Math.round(rate*100)}%，未达 70% 通关线</p>
+      <p class="muted">错题已进错题本，复习机制已重新排期</p>
+      <div class="twob"><button class="btn sec" id="m-back">返回关卡列表</button>
+      <button class="btn" id="m-retry">重新挑战</button></div>`);
+    document.getElementById('m-back').onclick = ()=>{ closeModal(); backToLevels(); };
+    document.getElementById('m-retry').onclick = ()=>{ closeModal(); restartLevel(); };
+  }
+}
+function failLevel(){
+  const g = G;
+  settling = false; G = null;
+  modal(`<div class="stars">💀</div><h3>HP 归零</h3><p>本局结束，答对 ${g.right}/${g.items.length} 题</p>
+    <p class="muted">本关答错的题已进入错题本</p>
+    <div class="twob"><button class="btn sec" id="m-back">先看本关解析</button>
+    <button class="btn" id="m-retry">再战一次</button></div>`);
+  document.getElementById('m-back').onclick = ()=>{ closeModal(); openLevel(g.ch,g.lv); };
+  document.getElementById('m-retry').onclick = ()=>{ closeModal(); restartLevel(); };
+}
+let lastCtx = null;
+function backToLevels(){
+  if(mapFrom){ renderMap(); go('p-map'); return; }
+  if(lastCtx){ curChapter = lastCtx.ch; renderLevels(); go('p-levels'); }
+  else go('p-units');
+}
+let mapFrom = false;
+function restartLevel(){
+  if(lastCtx) startGame(lastCtx.ch, lastCtx.lv, lastCtx.boss);
+}
+/* 记录入口，覆盖 startGame 保存上下文 */
+const _startGame = startGame;
+startGame = function(ch,lv,boss){ lastCtx = {ch,lv,boss}; _startGame(ch,lv,boss); };
+
+/* ---------- 9. 错题本 ---------- */
+let wf = 0;
+function renderWrongPage(){
+  const f = document.getElementById('wrongFilter'); f.innerHTML = '';
+  const tabs = [{id:0,n:'全部'},{id:-1,n:'急救中'},{id:1,n:'函数极限'},{id:2,n:'导数微分'},{id:3,n:'中值定理'},{id:4,n:'不定积分'},{id:5,n:'定积分'},{id:6,n:'多元微积分'},{id:7,n:'微分方程'}];
+  tabs.forEach(t=>{
+    const b = document.createElement('button');
+    b.className = 'btn sm ' + (wf===t.id?'':'sec'); b.style.marginRight='6px'; b.style.marginBottom='6px';
+    b.textContent = t.n; b.onclick = ()=>{ wf = t.id; renderWrongPage(); };
+    f.appendChild(b);
+  });
+  let ids = S.wrong.filter(id=>S.records[id] && S.records[id].wrong>0);
+  if(wf===-1) ids = ids.filter(id=>S.rescue[id]>0);
+  else if(wf>0) ids = ids.filter(id=>Q(id).ch===wf);
+  const box = document.getElementById('wrongList'); box.innerHTML = '';
+  if(!ids.length){ box.innerHTML = '<div class="empty">这里空空的，说明还没有积累错题 🎉</div>'; document.getElementById('retryWrong').style.display='none'; return; }
+  document.getElementById('retryWrong').style.display = '';
+  ids.sort((a,b)=>S.records[b].wrong-S.records[a].wrong).forEach(id=>{
+    const q = Q(id), r = S.records[id];
+    const el = document.createElement('div'); el.className = 'wq';
+    el.innerHTML = `<div class="q">${q.q}</div>
+      <div class="muted">${r.mastered?'<span class="chip g">已掌握</span>':''}${S.rescue[id]>0?'<span class="chip w">急救中 '+S.rescue[id]+' 关</span>':''}错 ${r.wrong} 次 · 对 ${r.right} 次 · ${q.type==='choice'?'正确答案 '+('ABCD'[q.a]):'答案见解析'}</div>
+      <details class="ana" style="box-shadow:none;border:1px solid var(--line);margin-top:8px"><summary style="padding:8px 12px">解析</summary><div class="body">${q.ana}</div></details>
+      <button class="btn sm ghost" style="margin-top:8px" onclick="removeWrong('${id}')">移出错题本</button>`;
+    box.appendChild(el);
+    renderMath(el);
+  });
+}
+function removeWrong(id){ S.wrong = S.wrong.filter(x=>x!==id); delete S.rescue[id]; save(); renderWrongPage(); toast('已移出错题本'); }
+
+/* ---------- 10. 个人中心 ---------- */
+function meTab(t){
+  ['dash','rank','set'].forEach(x=>document.getElementById('t-'+x).classList.toggle('on', x===t));
+  const box = document.getElementById('meBox');
+  if(t==='dash') box.innerHTML = dashHTML();
+  if(t==='rank') box.innerHTML = rankHTML();
+  if(t==='set') box.innerHTML = setHTML();
+  if(t==='rank'){ const b=document.getElementById('meBox'); renderMath(b); }
+}
+function renderMe(){
+  const li = levelInfo();
+  document.getElementById('meTitle').textContent = li.title;
+  document.getElementById('meExp').textContent = S.exp + ' EXP';
+  document.getElementById('meCoin').textContent = S.coin;
+  const need = 60;
+  document.getElementById('meExpBar').style.width = (S.exp%need/need*100)+'%';
+  document.getElementById('meNext').textContent = '再通关约 ' + Math.max(1, Math.ceil((need - S.exp%need)/40)) + ' 关升级 · 累计通关 '+li.total+' 关';
+  meTab(document.querySelector('.tabs .on').id.replace('t-',''));
+}
+function dashHTML(){
+  const ids = Object.keys(S.records);
+  const right = ids.reduce((a,id)=>a+S.records[id].right,0);
+  const all = ids.reduce((a,id)=>a+S.records[id].right+S.records[id].wrong,0);
+  const mastered = ids.filter(id=>S.records[id].mastered).length;
+  let h = `<div class="card"><div class="stat3">
+    <div><b>${mastered}</b><span class="muted">已掌握</span></div>
+    <div><b>${all?Math.round(right/all*100)+'%':'—'}</b><span class="muted">正确率</span></div>
+    <div><b>${S.wrong.length}</b><span class="muted">错题数</span></div></div></div>`;
+  h += `<div class="card"><b>各章节掌握度</b><div style="margin-top:10px">`;
+  CHAPTERS.forEach(c=>{
+    const t = BANK.filter(q=>q.ch===c.id).length;
+    const m = Object.keys(S.records).filter(id=>Q(id).ch===c.id&&S.records[id].mastered).length;
+    h += `<div style="margin-bottom:10px"><div class="between muted" style="font-size:13px"><span>${c.name}</span><span>${m}/${t}</span></div><div class="bar" style="margin-top:4px"><i style="width:${m/t*100}%"></i></div></div>`;
+  });
+  h += `</div></div>`;
+  // 记忆曲线日历（当月）
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate();
+  let cal = `<div class="card"><b>记忆曲线日历 · ${y}年${m+1}月</b><div class="muted" style="margin-bottom:10px">绿色 = 当天有刷题/复习记录</div><div class="calh">${'日一二三四五六'.split('').map(x=>'<span>'+x+'</span>').join('')}</div><div class="cal">`;
+  for(let i=0;i<first;i++) cal += '<div></div>';
+  for(let d=1;d<=days;d++){
+    const key = new Date(y,m,d).toDateString();
+    const has = S.daily[key];
+    const isToday = d===now.getDate();
+    cal += `<div class="d ${has?'has':''} ${isToday?'today':''}" title="${has?('答题 '+has.done+' 题'):''}">${d}</div>`;
+  }
+  cal += `</div><div class="muted" style="margin-top:10px">连续打卡：${streak()} 天 · 本月活跃 ${Object.keys(S.daily).filter(k=>new Date(k).getMonth()===m).length} 天</div></div>`;
+  return h + cal;
+}
+function streak(){
+  let n = 0;
+  for(let i=0;i<400;i++){
+    const d = new Date(Date.now()-i*DAY).toDateString();
+    if(S.daily[d]) n++;
+    else if(i>0) break;
+  }
+  return n;
+}
+function rankHTML(){
+  const map = {};
+  Object.keys(S.records).forEach(id=>{
+    const q = Q(id), r = S.records[id];
+    if(!r.wrong) return;
+    if(!map[q.k]) map[q.k] = {k:q.k, ch:q.ch, wrong:0};
+    map[q.k].wrong += r.wrong;
+  });
+  const list = Object.values(map).sort((a,b)=>b.wrong-a.wrong).slice(0,10);
+  if(!list.length) return '<div class="card"><div class="empty">还没有错题记录，先去闯几关吧</div></div>';
+  let h = '<div class="card"><b>我的 Top 10 易错考点</b><div style="margin-top:6px">';
+  list.forEach((x,i)=>{
+    h += `<div class="rank"><div class="n ${i<3?'top':''}">${i+1}</div><div style="flex:1"><div>${x.k}</div><div class="muted">第${x.ch}章 · ${CHAPTERS[x.ch-1].name}</div></div><span class="chip w">错 ${x.wrong} 次</span></div>`;
+  });
+  return h + '</div></div>';
+}
+function setHTML(){
+  return `<div class="card">
+    <div class="setline"><span>音效</span><div class="sw ${S.sound?'on':''}" onclick="toggleSound(this)"></div></div>
+    <div class="setline"><span>正文字号 <b>${S.font}px</b></span><div><button class="btn sm sec" onclick="setFont(-1)">A−</button> <button class="btn sm sec" onclick="setFont(1)">A+</button></div></div>
+    <div class="setline"><span>已存题目状态</span><b>${Object.keys(S.records).length} 条</b></div>
+    <div class="setline" style="border:none"><span>开启日期</span><b>${new Date(S.created).toLocaleDateString()}</b></div>
+  </div>
+  <button class="btn ghost" onclick="resetAll()">清空本地存档，重新开始</button>
+  <div class="hint" style="margin-top:12px">提示：题库为示例数据（${BANK.length} 题）。想扩充题目，只需在 HTML 文件里的 BANK 数组按同样格式继续添加，游戏会自动按章节归档。</div>`;
+}
+function toggleSound(el){ S.sound = !S.sound; el.classList.toggle('on', S.sound); save(); toast(S.sound?'音效已开':'音效已关'); }
+function setFont(d){ S.font = Math.max(14, Math.min(20, S.font+d)); document.body.style.fontSize = S.font+'px'; save(); meTab('set'); }
+function resetAll(){
+  modal(`<h3>清空存档？</h3><p>等级、通关记录、错题本和复习计划都会被删除</p>
+  <div class="twob"><button class="btn sec" id="m-no">取消</button><button class="btn" id="m-yes">确认清空</button></div>`);
+  document.getElementById('m-no').onclick = closeModal;
+  document.getElementById('m-yes').onclick = doReset;
+}
+function doReset(){ S = blank(); save(); closeModal(); lastCtx=null; go('p-home'); toast('存档已清空'); }
+
+/* ---------- 11. 公式渲染 ---------- */
+function renderMath(root){
+  if(window.renderMathInElement){
+    window.renderMathInElement(root, {
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],
+      throwOnError:false, strict:false
+    });
+  }
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.body.style.fontSize = S.font+'px';
+  renderHome();
+});
+
+/* 键盘：选择题 A-D / 下一题 */
+document.addEventListener('keydown', e=>{
+  if(!G || !document.getElementById('p-quiz').classList.contains('on')) return;
+  if(/^[1-4]$/.test(e.key) && !G.answered){ const opts=document.querySelectorAll('#qOpts .opt'); if(opts[+e.key-1]) opts[+e.key-1].click(); }
+  if(e.key==='Enter'){
+    if(G && G.mode==='study'){ studyNext(); return; }
+    if(G.answered) nextQuestion();
+    else if(Q(G.items[G.i].id).type==='fill') submitFill();
+  }
+});
+</script>
+</body>
+</html>
